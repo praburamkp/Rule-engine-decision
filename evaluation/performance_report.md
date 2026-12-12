@@ -1,6 +1,6 @@
 # Performance and evaluation report
 
-Generated: `2026-12-12T08:51:54.156413+00:00`
+Generated: `2026-12-12T10:14:04.514894+00:00`
 
 ## Architecture
 
@@ -19,48 +19,48 @@ Methodology: 10 warmup and 50 timed samples per case. totalProjectedMs adds docu
 Router chooses Lane A AGENTIC, Lane B DETERMINISTIC, or Lane C APIM_DIRECT before a model or APIM call.
 
 **Summary:** 8/8 passed (100% pass rate).
-Router latency: median p50 **0.0146 ms**, max p95 **0.0251 ms**.
+Router latency: median p50 **0.0149 ms**, max p95 **0.0204 ms**.
 
 | Case | Pass | Mode | Reason | p50 ms | p95 ms |
 | --- | --- | --- | --- | --- | --- |
-| rt-01-knowledge-read | yes | APIM_DIRECT | GOLDEN_KNOWLEDGE_API | 0.0247 | 0.0251 |
-| rt-02-performance-metrics | yes | APIM_DIRECT | GOLDEN_PERFORMANCE_API | 0.0166 | 0.0181 |
-| rt-03-assistant-deterministic | yes | DETERMINISTIC | GOLDEN_ASSISTANT_RULES | 0.0126 | 0.0129 |
-| rt-04-performance-stp | yes | DETERMINISTIC | GOLDEN_PERFORMANCE_STP | 0.0184 | 0.0189 |
-| rt-05-partial-assistant-agentic | yes | AGENTIC | GOLDEN_GATHER_THEN_RULES | 0.0058 | 0.0061 |
-| rt-06-anomaly-agentic | yes | AGENTIC | GOLDEN_ANOMALY_AGENT | 0.0088 | 0.0092 |
-| rt-07-escalation-agentic | yes | AGENTIC | GOLDEN_ESCALATION | 0.0091 | 0.0095 |
-| rt-08-default-agentic | yes | AGENTIC | GOLDEN_DEFAULT_AGENT | 0.0181 | 0.0185 |
+| rt-01-knowledge-read | yes | APIM_DIRECT | GOLDEN_KNOWLEDGE_API | 0.016 | 0.0169 |
+| rt-02-performance-metrics | yes | APIM_DIRECT | GOLDEN_PERFORMANCE_API | 0.018 | 0.0189 |
+| rt-03-assistant-deterministic | yes | DETERMINISTIC | GOLDEN_ASSISTANT_RULES | 0.0138 | 0.0141 |
+| rt-04-performance-stp | yes | DETERMINISTIC | GOLDEN_PERFORMANCE_STP | 0.0198 | 0.0204 |
+| rt-05-partial-assistant-agentic | yes | AGENTIC | GOLDEN_GATHER_THEN_RULES | 0.0062 | 0.0064 |
+| rt-06-anomaly-agentic | yes | AGENTIC | GOLDEN_ANOMALY_AGENT | 0.0089 | 0.0092 |
+| rt-07-escalation-agentic | yes | AGENTIC | GOLDEN_ESCALATION | 0.0094 | 0.0096 |
+| rt-08-default-agentic | yes | AGENTIC | GOLDEN_DEFAULT_AGENT | 0.0191 | 0.0196 |
 
 ## assistant_via_router
 
 Lane B DETERMINISTIC, then ZEN assistant-turn rules (release gate).
 
 **Summary:** 20/20 passed (100% pass rate).
-End-to-end (router + rules, no simulation): max p95 **38.2132 ms**, rules-only max p95 **38.1201 ms**.
+End-to-end (router + rules, no simulation): max p95 **49.1515 ms**, rules-only max p95 **49.0502 ms**.
 
 | Case | Pass | Decision | Reason | Router p95 | Rules p95 | Total p95 |
 | --- | --- | --- | --- | --- | --- | --- |
-| 01-allow-clean-sg | yes | Accept | ALLOW_CLEAN | 0.0575 | 0.7394 | 0.826 |
-| 02-latency-hard-stop | yes | Decline | LATENCY_HARD_STOP | 0.0409 | 1.0969 | 1.1473 |
-| 03-latency-over-target | yes | Refer | LATENCY_OVER_TARGET | 0.0313 | 0.6636 | 0.7075 |
-| 04-region | yes | Refer | REGION | 0.0312 | 0.5813 | 0.615 |
-| 05-sensitive-content | yes | Refer | SENSITIVE_CONTENT | 0.0544 | 0.6722 | 0.7423 |
-| 06-risk-block | yes | Decline | RISK_BLOCK | 0.0609 | 0.9837 | 1.0693 |
-| 07-risk-review | yes | Refer | RISK_REVIEW | 0.0271 | 0.5445 | 0.5787 |
-| 08-token-budget | yes | Refer | TOKEN_BUDGET | 0.0373 | 0.6878 | 0.7731 |
-| 09-complex-intent | yes | Refer | COMPLEX_INTENT | 0.0413 | 1.1025 | 1.1577 |
-| 10-allow-with-trace | yes | Accept | ALLOW_WITH_TRACE | 0.0555 | 0.9905 | 1.0807 |
-| 11-target-inclusive | yes | Accept | ALLOW_CLEAN | 0.0294 | 0.6119 | 0.6601 |
-| 12-just-over-target | yes | Refer | LATENCY_OVER_TARGET | 0.0373 | 0.5625 | 0.6409 |
-| 13-hard-stop-boundary | yes | Refer | LATENCY_OVER_TARGET | 0.0467 | 0.6161 | 0.669 |
-| 14-risk-60-no-pii | yes | Accept | ALLOW_WITH_TRACE | 0.0305 | 0.4922 | 0.5288 |
-| 15-risk-60-pii | yes | Refer | RISK_REVIEW | 0.0484 | 0.78 | 0.8622 |
-| 16-risk-80-pii | yes | Decline | RISK_BLOCK | 0.0443 | 0.8604 | 0.9229 |
-| 17-risk-79-pii | yes | Refer | RISK_REVIEW | 0.0405 | 0.7454 | 0.8402 |
-| 18-tokens-8000-exact | yes | Accept | ALLOW_WITH_TRACE | 0.0395 | 0.7676 | 0.85 |
-| 19-tokens-8001 | yes | Refer | TOKEN_BUDGET | 0.0431 | 1.2643 | 1.4701 |
-| 20-intent-at-2000 | yes | Accept | ALLOW_CLEAN | 0.0728 | 38.1201 | 38.2132 |
+| 01-allow-clean-sg | yes | Accept | ALLOW_CLEAN | 0.0357 | 0.95 | 1.0091 |
+| 02-latency-hard-stop | yes | Decline | LATENCY_HARD_STOP | 0.057 | 1.2832 | 1.3697 |
+| 03-latency-over-target | yes | Refer | LATENCY_OVER_TARGET | 0.0597 | 0.9007 | 1.0171 |
+| 04-region | yes | Refer | REGION | 0.0481 | 0.7033 | 0.762 |
+| 05-sensitive-content | yes | Refer | SENSITIVE_CONTENT | 0.0562 | 0.8066 | 0.8515 |
+| 06-risk-block | yes | Decline | RISK_BLOCK | 0.0436 | 0.7642 | 0.8106 |
+| 07-risk-review | yes | Refer | RISK_REVIEW | 0.0433 | 0.8107 | 0.8715 |
+| 08-token-budget | yes | Refer | TOKEN_BUDGET | 0.0421 | 0.7394 | 0.8463 |
+| 09-complex-intent | yes | Refer | COMPLEX_INTENT | 0.0597 | 0.7191 | 0.7882 |
+| 10-allow-with-trace | yes | Accept | ALLOW_WITH_TRACE | 0.0618 | 0.7675 | 0.8831 |
+| 11-target-inclusive | yes | Accept | ALLOW_CLEAN | 0.0343 | 0.5864 | 0.6309 |
+| 12-just-over-target | yes | Refer | LATENCY_OVER_TARGET | 0.0344 | 0.5968 | 0.6637 |
+| 13-hard-stop-boundary | yes | Refer | LATENCY_OVER_TARGET | 0.051 | 0.821 | 0.9427 |
+| 14-risk-60-no-pii | yes | Accept | ALLOW_WITH_TRACE | 0.0433 | 0.8776 | 0.9327 |
+| 15-risk-60-pii | yes | Refer | RISK_REVIEW | 0.0283 | 0.4486 | 0.4854 |
+| 16-risk-80-pii | yes | Decline | RISK_BLOCK | 0.0421 | 0.6257 | 0.6947 |
+| 17-risk-79-pii | yes | Refer | RISK_REVIEW | 0.0374 | 0.6151 | 0.6989 |
+| 18-tokens-8000-exact | yes | Accept | ALLOW_WITH_TRACE | 0.0429 | 0.7581 | 0.8376 |
+| 19-tokens-8001 | yes | Refer | TOKEN_BUDGET | 0.0823 | 49.0502 | 49.1515 |
+| 20-intent-at-2000 | yes | Accept | ALLOW_CLEAN | 0.0953 | 6.0203 | 6.1404 |
 
 ## agentic_architecture_journeys
 
@@ -69,16 +69,16 @@ Router plus path, in lane order: Lane A agent, Lane B rules, or Lane C direct AP
 **Summary:** 5/5 passed (100% pass rate).
 
 Projected latency by execution mode (includes simulation where applicable):
-- **AGENTIC**: 1 case(s), max projected p95 **146.23 ms**
-- **DETERMINISTIC**: 2 case(s), max projected p95 **2.27 ms**
-- **APIM_DIRECT**: 2 case(s), max projected p95 **45.02 ms**
+- **AGENTIC**: 1 case(s), max projected p95 **145.88 ms**
+- **DETERMINISTIC**: 2 case(s), max projected p95 **1.24 ms**
+- **APIM_DIRECT**: 2 case(s), max projected p95 **45.05 ms**
 
 | Case | Pass | Mode | Decision | Measured p95 | Projected p95 | Simulated path ms |
 | --- | --- | --- | --- | --- | --- | --- |
-| jy-01-assistant-allow-clean | yes | DETERMINISTIC | Accept | 2.274 | 2.274 | 0.0 |
-| jy-02-assistant-risk-review | yes | DETERMINISTIC | Refer | 1.8088 | 1.8088 | 0.0 |
-| jy-03-partial-assistant-then-rules | yes | AGENTIC | Accept | 1.2338 | 146.2338 | 145.0 |
-| jy-04-knowledge-search | yes | APIM_DIRECT | OK | 0.0181 | 45.0181 | 45.0 |
+| jy-01-assistant-allow-clean | yes | DETERMINISTIC | Accept | 1.2421 | 1.2421 | 0.0 |
+| jy-02-assistant-risk-review | yes | DETERMINISTIC | Refer | 1.0313 | 1.0313 | 0.0 |
+| jy-03-partial-assistant-then-rules | yes | AGENTIC | Accept | 0.8849 | 145.8849 | 145.0 |
+| jy-04-knowledge-search | yes | APIM_DIRECT | OK | 0.047 | 45.047 | 45.0 |
 | jy-05-performance-metrics | yes | APIM_DIRECT | OK | 0.0198 | 45.0198 | 45.0 |
 
 ## Tool selection
