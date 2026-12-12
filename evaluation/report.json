@@ -29,7 +29,7 @@
       "passed": 20,
       "cases": 20,
       "failures": [],
-      "p95Ms": 0.0264,
+      "p95Ms": 0.0574,
       "audit": true,
       "locale": true,
       "localeMisses": [],
@@ -54,7 +54,7 @@
       "passed": 20,
       "cases": 20,
       "failures": [],
-      "p95Ms": 2.6056,
+      "p95Ms": 0.6645,
       "audit": true,
       "locale": true,
       "localeMisses": [],
@@ -79,7 +79,7 @@
       "passed": 20,
       "cases": 20,
       "failures": [],
-      "p95Ms": 0.0417,
+      "p95Ms": 0.0472,
       "audit": false,
       "locale": true,
       "localeMisses": [],
@@ -104,7 +104,7 @@
       "passed": 20,
       "cases": 20,
       "failures": [],
-      "p95Ms": 4.0163,
+      "p95Ms": 1.0358,
       "audit": false,
       "locale": true,
       "localeMisses": [],
@@ -270,9 +270,9 @@
         "rank": 4
       }
     ],
-    "recommendation": "Use ZEN as the Lane B runtime and keep GoRules decision tables (JDM). GoRules BRMS is the hypothesis for business-owned authoring and approvals. This POC measured the release gate in front of ZEN, not the BRMS screen editor. Keep the Git and CI gate. The YAML rules service remains the comparison for a custom interpreter."
+    "recommendation": "Decision: GoRules BRMS (hypothesis) is rank 1 at 70/82. A strong fit scores twice a partial fit, and a weak fit scores 0. GoRules BRMS (hypothesis) is the only option with strong data control and strong reports. That choice runs the ZEN runtime on Lane B, keeps the GoRules decision tables (JDM), and loads a decision only when the release file matches the JDM hash and names an approver. The commercial screen editor was not installed, so licence, cost, business editing, and architecture stay partial. ZEN Engine alone is rank 2 at 66/82: the same answers, and a changed file goes live on load. YAML rules service is rank 3 at 60/82. Drools (KIE) is rank 4 at 11/82 and was not executed. Latency stayed under 50 ms for every engine that ran, so it did not change this order."
   },
-  "decision": "Use ZEN as the Lane B runtime and keep GoRules decision tables (JDM). GoRules BRMS is the hypothesis for business-owned authoring and approvals. This POC measured the release gate in front of ZEN, not the BRMS screen editor. Keep the Git and CI gate. The YAML rules service remains the comparison for a custom interpreter. Recommendation: ZEN + release gate. Call ZEN from the agent, and load a decision only when the release file matches the JDM hash and names an approver. YAML + release gate scored the same 61/66. The tie-break is the artifact: JDM is the decision table this ZEN runtime already executes, and a GoRules BRMS editor can load that file later. Every engine was under the 50 ms agent-call budget, so latency was not used to rank them. YAML rules service and ZEN Engine alone matched the answer key and have no approval check, so a changed file is live as soon as it is loaded. GoRules BRMS, the commercial editor, was not installed. This run scored the release gate that product adds in front of ZEN, not its screen editor. Drools was not ranked. No JDK on PATH. rules/assistant_performance.drl is authored and was not executed.",
+  "decision": "Decision: GoRules BRMS (hypothesis) is rank 1 at 70/82. A strong fit scores twice a partial fit, and a weak fit scores 0. GoRules BRMS (hypothesis) is the only option with strong data control and strong reports. That choice runs the ZEN runtime on Lane B, keeps the GoRules decision tables (JDM), and loads a decision only when the release file matches the JDM hash and names an approver. The commercial screen editor was not installed, so licence, cost, business editing, and architecture stay partial. ZEN Engine alone is rank 2 at 66/82: the same answers, and a changed file goes live on load. YAML rules service is rank 3 at 60/82. Drools (KIE) is rank 4 at 11/82 and was not executed. Latency stayed under 50 ms for every engine that ran, so it did not change this order.",
   "sample": {
     "decision": "Refer",
     "reasonCodes": [
@@ -280,7 +280,7 @@
     ],
     "evidenceRequired": [],
     "ruleSetVersion": "1.3.0",
-    "traceId": "c0801120-2d75-44de-9503-d42596c23c99",
+    "traceId": "6e0695ee-d874-4021-a0e1-982f2cdcbf25",
     "approvedBy": "assistant.lead"
   },
   "notes": [
