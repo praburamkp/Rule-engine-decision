@@ -195,24 +195,24 @@
   </ol>
 
   <h2>4. What the answer-key files do</h2>
-  <p>The folder <code>answer_key/</code> holds the expected answers. Python tests compare a real function result with those answers. A request never opens these files.</p>
+  <p>The folder <code>results/</code> holds the expected answers. Python tests compare a real function result with those answers. A request never opens these files.</p>
   <table>
     <thead>
       <tr><th>File</th><th>Read by</th><th>Function under test</th></tr>
     </thead>
     <tbody>
       <tr>
-        <td><code>answer_key/routing_cases.json</code><br>8 cases</td>
+        <td><code>results/routing_cases.json</code><br>8 cases</td>
         <td><code>suite_routing</code></td>
         <td><code>router.evaluate(context)</code></td>
       </tr>
       <tr>
-        <td><code>answer_key/cases.json</code><br>20 cases</td>
+        <td><code>results/cases.json</code><br>20 cases</td>
         <td><code>run</code> and <code>suite_assistant</code></td>
         <td><code>engine.evaluate(facts)</code> and <code>handle_request</code> on the deterministic path</td>
       </tr>
       <tr>
-        <td><code>answer_key/journey_cases.json</code><br>5 cases</td>
+        <td><code>results/journey_cases.json</code><br>5 cases</td>
         <td><code>suite_journeys</code></td>
         <td><code>handle_request(context, facts)</code></td>
       </tr>

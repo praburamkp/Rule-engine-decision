@@ -12,7 +12,7 @@ JDM_PATH = ROOT / "rules" / "assistant_performance.jdm.json"
 DRL_PATH = ROOT / "rules" / "assistant_performance.drl"
 YAML_RELEASE = ROOT / "rules" / "releases" / "yaml.json"
 ZEN_RELEASE = ROOT / "rules" / "releases" / "zen.json"
-ANSWER_KEY_PATH = ROOT / "answer_key" / "cases.json"
+RESULTS_PATH = ROOT / "results" / "cases.json"
 
 _ZEN = None
 

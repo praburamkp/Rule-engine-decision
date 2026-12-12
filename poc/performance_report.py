@@ -4,13 +4,13 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-from poc.engines import ANSWER_KEY_PATH, load_execution_router, load_zen_release_gate
+from poc.engines import RESULTS_PATH, load_execution_router, load_zen_release_gate
 from poc.gateway import handle_request, SIMULATED_MS
 from poc.metrics import matches_decision, percentile
 
 ROOT = Path(__file__).resolve().parents[1]
-ROUTING_ANSWER_KEY = ROOT / "answer_key" / "routing_cases.json"
-JOURNEY_ANSWER_KEY = ROOT / "answer_key" / "journey_cases.json"
+ROUTING_RESULTS = ROOT / "results" / "routing_cases.json"
+JOURNEY_RESULTS = ROOT / "results" / "journey_cases.json"
 EVAL_DIR = ROOT / "evaluation"
 
 ASSISTANT_CONTEXT = {
@@ -52,7 +52,7 @@ def _outcome_matches(actual: dict, expected: dict) -> bool:
 
 
 def suite_routing(router) -> dict:
-    answer_key = json.loads(ROUTING_ANSWER_KEY.read_text(encoding="utf-8"))
+    answer_key = json.loads(ROUTING_RESULTS.read_text(encoding="utf-8"))
     rows = []
     for case in answer_key["cases"]:
         samples = []
@@ -101,7 +101,7 @@ def suite_routing(router) -> dict:
 
 
 def suite_assistant(rules_engine) -> dict:
-    answer_key = json.loads(ANSWER_KEY_PATH.read_text(encoding="utf-8"))
+    answer_key = json.loads(RESULTS_PATH.read_text(encoding="utf-8"))
     router = load_execution_router()
     rows = []
     for case in answer_key["cases"]:
@@ -165,7 +165,7 @@ def suite_assistant(rules_engine) -> dict:
 
 
 def suite_journeys() -> dict:
-    answer_key = json.loads(JOURNEY_ANSWER_KEY.read_text(encoding="utf-8"))
+    answer_key = json.loads(JOURNEY_RESULTS.read_text(encoding="utf-8"))
     sim_config = answer_key.get("simulatedLatencyMs") or {}
     simulated = {
         "AGENTIC": float(sim_config.get("AGENTIC", SIMULATED_MS["AGENTIC"])),
