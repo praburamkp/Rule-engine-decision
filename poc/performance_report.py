@@ -289,8 +289,7 @@ def _selection_markdown(selection: dict) -> list:
     lines = [
         "## Tool selection",
         "",
-        "Scorecard: ZEN as the runtime, GoRules BRMS for business-owned authoring and approvals. "
-        "Strong fit scores 2, partial fit scores 1, weak fit scores 0.",
+        "The decision follows this scorecard. Strong fit scores 2, partial fit scores 1, weak fit scores 0.",
         "",
         selection["priority"],
         "",
@@ -427,8 +426,7 @@ def format_markdown(report: dict, selection: dict | None = None) -> str:
 def _selection_html(selection: dict, escape) -> str:
     parts = [
         "<h2>Tool selection</h2>",
-        "<p>Scorecard: ZEN as the runtime, GoRules BRMS for business-owned authoring and approvals. "
-        "Strong fit scores 2, partial fit scores 1, weak fit scores 0.</p>",
+        "<p>The decision follows this scorecard. Strong fit scores 2, partial fit scores 1, weak fit scores 0.</p>",
         f"<p>{escape(selection['priority'])}</p>",
         f"<p>{escape(selection['recommendation'])}</p>",
         "<table><thead><tr><th>Criterion</th>",

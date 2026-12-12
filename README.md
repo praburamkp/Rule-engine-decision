@@ -25,7 +25,7 @@ The proof of concept compared four rules options the way the scorecard does: **s
 | 3 | YAML rules service | 60/82 | Same decisions, fastest of the four. It is a custom interpreter with no approval check. |
 | 4 | Drools (KIE) | 11/82 | Ten rules are written. They were not executed, because no JDK was on the machine. |
 
-**Choose ZEN as the Lane B runtime, keep the GoRules decision tables (JDM), and keep the Git and CI release gate.** That is the combination this run actually measured. GoRules BRMS is the product to use later for business-owned authoring and approvals. YAML stays the comparison for a hand-built interpreter. Drools is not a runtime choice until it can be executed.
+**Decision: GoRules BRMS (hypothesis), rank 1, 70/82.** That option is the ZEN runtime on Lane B, the GoRules decision tables (JDM), and the Git and CI release gate. The commercial screen editor was not installed, so licence, cost, business editing, and architecture stay partial, and those partials are already in the 70. ZEN Engine alone stays rank 2. The YAML rules service stays rank 3. Drools stays rank 4 until it is executed.
 
 Evidence from this run: router **8/8**, assistant decisions **20/20**, journeys **5/5**. A Singapore risk score of 65 with personal data refers for review; moving the Malaysia review line from 60 to 70 changes only the Malaysia case. A Git mutant that relaxes the 8 s hard stop to 20 s fails the expected case. The release gate refuses a file whose hash is not approved.
 

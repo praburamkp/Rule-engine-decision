@@ -316,49 +316,24 @@ def _build_selection(rows, drools) -> dict:
         "weights": SELECTION_WEIGHTS,
         "criteria": list(SELECTION_ORDER),
         "options": options,
-        "recommendation": (
-            "Use ZEN as the Lane B runtime and keep GoRules decision tables (JDM). "
-            "GoRules BRMS is the hypothesis for business-owned authoring and approvals. "
-            "This POC measured the release gate in front of ZEN, not the BRMS screen editor. "
-            "Keep the Git and CI gate. The YAML rules service remains the comparison for a custom interpreter."
-        ),
+        "recommendation": _selection_decision(options, max_score),
     }
 
 
-def _decision_text(ranking, drools_reason) -> str:
-    governed = [row for row in ranking if row["passed"] == row["cases"] and row["audit"]]
-    if not governed:
-        return "No executed option passed every answer-key case and the approval gate."
-    best = max(row["weighted"] for row in governed)
-    leaders = [row for row in governed if row["weighted"] == best]
-    jdm_leaders = [row for row in leaders if row["artifact"] == "jdm"]
-    chosen = jdm_leaders[0] if jdm_leaders else leaders[0]
-    peers = [row["label"] for row in leaders if row["id"] != chosen["id"]]
-    if chosen["id"] == "zen_gate":
-        action = (
-            "Call ZEN from the agent, and load a decision only when the release file "
-            "matches the JDM hash and names an approver."
-        )
-    elif chosen["id"] == "yaml_gate":
-        action = "Call the YAML service from the agent, behind the same release-file check."
-    else:
-        action = f"Call {chosen['label']} from the agent."
-    tie = ""
-    if peers:
-        tie = (
-            f" {', '.join(peers)} scored the same {best}/{MAX_SCORE}. "
-            "The tie-break is the artifact: JDM is the decision table this ZEN runtime already executes, "
-            "and a GoRules BRMS editor can load that file later. "
-            "Every engine was under the 50 ms agent-call budget, so latency was not used to rank them."
-        )
-    naked = [row["label"] for row in ranking if not row["audit"]]
-    naked_text = " and ".join(naked)
+def _selection_decision(options, max_score) -> str:
+    ranked = sorted(options, key=lambda item: item["rank"])
+    first, second, third, fourth = ranked
     return (
-        f"Recommendation: {chosen['label']}. {action}{tie} "
-        f"{naked_text} matched the answer key and have no approval check, so a changed file is live as soon as it is loaded. "
-        "GoRules BRMS, the commercial editor, was not installed. This run scored the release gate that product adds "
-        "in front of ZEN, not its screen editor. "
-        f"Drools was not ranked. {drools_reason}"
+        f"Decision: {first['label']} is rank 1 at {first['score']}/{max_score}. "
+        "A strong fit scores twice a partial fit, and a weak fit scores 0. "
+        f"{first['label']} is the only option with strong data control and strong reports. "
+        "That choice runs the ZEN runtime on Lane B, keeps the GoRules decision tables (JDM), "
+        "and loads a decision only when the release file matches the JDM hash and names an approver. "
+        "The commercial screen editor was not installed, so licence, cost, business editing, and architecture stay partial. "
+        f"{second['label']} is rank 2 at {second['score']}/{max_score}: the same answers, and a changed file goes live on load. "
+        f"{third['label']} is rank 3 at {third['score']}/{max_score}. "
+        f"{fourth['label']} is rank 4 at {fourth['score']}/{max_score} and was not executed. "
+        "Latency stayed under 50 ms for every engine that ran, so it did not change this order."
     )
 
 
@@ -458,7 +433,7 @@ def run() -> dict:
     drools["rules"] = sum(1 for line in DRL_PATH.read_text(encoding="utf-8").splitlines() if line.startswith("rule "))
     sample_case = next(case for case in cases if case["id"] == "07-risk-review")
     selection = _build_selection(rows, drools)
-    decision = selection["recommendation"] + " " + _decision_text(rows, drools["reason"])
+    decision = selection["recommendation"]
     return {
         "ruleset": answer_key["ruleset"],
         "version": answer_key["version"],
@@ -519,6 +494,7 @@ def format_report(report) -> str:
         "Assistant and performance rules bake-off",
         f"Answer key {report['answerKeyCases']} cases | ruleset {report['ruleset']} {report['version']} | ZEN {report['runtime']['zenEngine']}",
         "",
+        "Execution measurement. These scores are not the tool-selection ranking.",
         f"{'Rank':<6}{'Option':<24}{'Score':>8}{'Cases':>10}{'p95 ms':>10}{'Audit':>8}{'Locale':>8}",
     ]
     for row in report["ranking"]:
@@ -562,7 +538,7 @@ def main(argv=None) -> int:
         f"Wrote performance report: {perf_paths['markdown']}, "
         f"{perf_paths['html']}, {perf_paths['json']}"
     )
-    recommended_ok = "Recommendation:" in report["decision"] and all(
+    recommended_ok = report["decision"].startswith("Decision: GoRules BRMS (hypothesis) is rank 1") and all(
         row["passed"] == row["cases"] for row in report["ranking"]
     )
     return 0 if recommended_ok else 1
