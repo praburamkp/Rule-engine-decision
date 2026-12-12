@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T08:42:14.224741+00:00",
+  "generatedAt": "2026-12-12T08:51:54.156413+00:00",
   "architecture": {
     "pattern": "Agentic AI with golden-rules router",
     "paths": {
@@ -48,10 +48,10 @@
           },
           "pass": true,
           "latencyMs": {
-            "min": 0.0167,
-            "p50": 0.0189,
-            "p95": 0.0387,
-            "max": 0.0504
+            "min": 0.0245,
+            "p50": 0.0247,
+            "p95": 0.0251,
+            "max": 0.0259
           }
         },
         {
@@ -75,10 +75,10 @@
           },
           "pass": true,
           "latencyMs": {
-            "min": 0.0179,
-            "p50": 0.0182,
-            "p95": 0.0363,
-            "max": 0.0516
+            "min": 0.0163,
+            "p50": 0.0166,
+            "p95": 0.0181,
+            "max": 0.1808
           }
         },
         {
@@ -102,10 +102,10 @@
           },
           "pass": true,
           "latencyMs": {
-            "min": 0.013,
-            "p50": 0.0204,
-            "p95": 0.0252,
-            "max": 0.0334
+            "min": 0.0124,
+            "p50": 0.0126,
+            "p95": 0.0129,
+            "max": 0.0255
           }
         },
         {
@@ -131,10 +131,10 @@
           },
           "pass": true,
           "latencyMs": {
-            "min": 0.0186,
-            "p50": 0.0192,
-            "p95": 0.0198,
-            "max": 0.0317
+            "min": 0.0177,
+            "p50": 0.0184,
+            "p95": 0.0189,
+            "max": 0.0312
           }
         },
         {
@@ -158,10 +158,10 @@
           },
           "pass": true,
           "latencyMs": {
-            "min": 0.0059,
-            "p50": 0.006,
-            "p95": 0.0063,
-            "max": 0.019
+            "min": 0.0057,
+            "p50": 0.0058,
+            "p95": 0.0061,
+            "max": 0.0061
           }
         },
         {
@@ -187,10 +187,10 @@
           },
           "pass": true,
           "latencyMs": {
-            "min": 0.0088,
-            "p50": 0.009,
-            "p95": 0.0093,
-            "max": 0.0094
+            "min": 0.0086,
+            "p50": 0.0088,
+            "p95": 0.0092,
+            "max": 0.0092
           }
         },
         {
@@ -214,10 +214,10 @@
           },
           "pass": true,
           "latencyMs": {
-            "min": 0.0091,
-            "p50": 0.0093,
-            "p95": 0.0097,
-            "max": 0.0169
+            "min": 0.0086,
+            "p50": 0.0091,
+            "p95": 0.0095,
+            "max": 0.0219
           }
         },
         {
@@ -241,10 +241,10 @@
           },
           "pass": true,
           "latencyMs": {
-            "min": 0.0192,
-            "p50": 0.0196,
-            "p95": 0.0205,
-            "max": 0.0329
+            "min": 0.0178,
+            "p50": 0.0181,
+            "p95": 0.0185,
+            "max": 0.0187
           }
         }
       ],
@@ -252,8 +252,8 @@
         "passRate": 1.0,
         "passed": 8,
         "total": 8,
-        "routerP95MaxMs": 0.0387,
-        "routerP50MedianMs": 0.0186
+        "routerP95MaxMs": 0.0251,
+        "routerP50MedianMs": 0.0146
       }
     },
     {
@@ -288,10 +288,10 @@
           },
           "pass": true,
           "latencyMs": {
-            "routerP95": 0.0522,
-            "rulesP95": 0.6659,
-            "totalP95": 0.7064,
-            "totalP50": 0.5093
+            "routerP95": 0.0575,
+            "rulesP95": 0.7394,
+            "totalP95": 0.826,
+            "totalP50": 0.4505
           }
         },
         {
@@ -321,10 +321,10 @@
           },
           "pass": true,
           "latencyMs": {
-            "routerP95": 0.0336,
-            "rulesP95": 0.453,
-            "totalP95": 0.5153,
-            "totalP50": 0.4382
+            "routerP95": 0.0409,
+            "rulesP95": 1.0969,
+            "totalP95": 1.1473,
+            "totalP50": 0.4386
           }
         },
         {
@@ -354,10 +354,10 @@
           },
           "pass": true,
           "latencyMs": {
-            "routerP95": 0.0565,
-            "rulesP95": 0.6521,
-            "totalP95": 0.7061,
-            "totalP50": 0.5031
+            "routerP95": 0.0313,
+            "rulesP95": 0.6636,
+            "totalP95": 0.7075,
+            "totalP50": 0.4473
           }
         },
         {
@@ -387,10 +387,10 @@
           },
           "pass": true,
           "latencyMs": {
-            "routerP95": 0.042,
-            "rulesP95": 0.5532,
-            "totalP95": 0.6241,
-            "totalP50": 0.4544
+            "routerP95": 0.0312,
+            "rulesP95": 0.5813,
+            "totalP95": 0.615,
+            "totalP50": 0.4416
           }
         },
         {
@@ -420,10 +420,10 @@
           },
           "pass": true,
           "latencyMs": {
-            "routerP95": 0.0592,
-            "rulesP95": 0.809,
-            "totalP95": 0.8786,
-            "totalP50": 0.4873
+            "routerP95": 0.0544,
+            "rulesP95": 0.6722,
+            "totalP95": 0.7423,
+            "totalP50": 0.4423
           }
         },
         {
@@ -453,10 +453,10 @@
           },
           "pass": true,
           "latencyMs": {
-            "routerP95": 0.0357,
-            "rulesP95": 0.5762,
-            "totalP95": 0.6293,
-            "totalP50": 0.4486
+            "routerP95": 0.0609,
+            "rulesP95": 0.9837,
+            "totalP95": 1.0693,
+            "totalP50": 0.4793
           }
         },
         {
@@ -486,10 +486,10 @@
           },
           "pass": true,
           "latencyMs": {
-            "routerP95": 0.0374,
-            "rulesP95": 0.5002,
-            "totalP95": 0.5504,
-            "totalP50": 0.4605
+            "routerP95": 0.0271,
+            "rulesP95": 0.5445,
+            "totalP95": 0.5787,
+            "totalP50": 0.44
           }
         },
         {
@@ -519,10 +519,10 @@
           },
           "pass": true,
           "latencyMs": {
-            "routerP95": 0.0272,
-            "rulesP95": 0.4637,
-            "totalP95": 0.506,
-            "totalP50": 0.4495
+            "routerP95": 0.0373,
+            "rulesP95": 0.6878,
+            "totalP95": 0.7731,
+            "totalP50": 0.4452
           }
         },
         {
@@ -552,10 +552,10 @@
           },
           "pass": true,
           "latencyMs": {
-            "routerP95": 0.0281,
-            "rulesP95": 0.5391,
-            "totalP95": 0.5783,
-            "totalP50": 0.4382
+            "routerP95": 0.0413,
+            "rulesP95": 1.1025,
+            "totalP95": 1.1577,
+            "totalP50": 0.4614
           }
         },
         {
@@ -589,10 +589,10 @@
           },
           "pass": true,
           "latencyMs": {
-            "routerP95": 0.0339,
-            "rulesP95": 0.5967,
-            "totalP95": 0.6358,
-            "totalP50": 0.4494
+            "routerP95": 0.0555,
+            "rulesP95": 0.9905,
+            "totalP95": 1.0807,
+            "totalP50": 0.4599
           }
         },
         {
@@ -622,10 +622,10 @@
           },
           "pass": true,
           "latencyMs": {
-            "routerP95": 0.0632,
-            "rulesP95": 0.785,
-            "totalP95": 0.8664,
-            "totalP50": 0.465
+            "routerP95": 0.0294,
+            "rulesP95": 0.6119,
+            "totalP95": 0.6601,
+            "totalP50": 0.4379
           }
         },
         {
@@ -655,10 +655,10 @@
           },
           "pass": true,
           "latencyMs": {
-            "routerP95": 0.0403,
-            "rulesP95": 0.5598,
-            "totalP95": 0.6143,
-            "totalP50": 0.451
+            "routerP95": 0.0373,
+            "rulesP95": 0.5625,
+            "totalP95": 0.6409,
+            "totalP50": 0.462
           }
         },
         {
@@ -688,10 +688,10 @@
           },
           "pass": true,
           "latencyMs": {
-            "routerP95": 0.0426,
-            "rulesP95": 0.628,
-            "totalP95": 0.7141,
-            "totalP50": 0.4498
+            "routerP95": 0.0467,
+            "rulesP95": 0.6161,
+            "totalP95": 0.669,
+            "totalP50": 0.4596
           }
         },
         {
@@ -725,10 +725,10 @@
           },
           "pass": true,
           "latencyMs": {
-            "routerP95": 0.0272,
-            "rulesP95": 0.4702,
-            "totalP95": 0.5084,
-            "totalP50": 0.4517
+            "routerP95": 0.0305,
+            "rulesP95": 0.4922,
+            "totalP95": 0.5288,
+            "totalP50": 0.4511
           }
         },
         {
@@ -758,10 +758,10 @@
           },
           "pass": true,
           "latencyMs": {
-            "routerP95": 0.0306,
-            "rulesP95": 0.4767,
-            "totalP95": 0.5158,
-            "totalP50": 0.4502
+            "routerP95": 0.0484,
+            "rulesP95": 0.78,
+            "totalP95": 0.8622,
+            "totalP50": 0.4606
           }
         },
         {
@@ -791,10 +791,10 @@
           },
           "pass": true,
           "latencyMs": {
-            "routerP95": 0.0255,
-            "rulesP95": 0.5146,
-            "totalP95": 0.5503,
-            "totalP50": 0.4465
+            "routerP95": 0.0443,
+            "rulesP95": 0.8604,
+            "totalP95": 0.9229,
+            "totalP50": 0.4667
           }
         },
         {
@@ -824,10 +824,10 @@
           },
           "pass": true,
           "latencyMs": {
-            "routerP95": 0.0429,
-            "rulesP95": 0.7961,
-            "totalP95": 0.8625,
-            "totalP50": 0.4556
+            "routerP95": 0.0405,
+            "rulesP95": 0.7454,
+            "totalP95": 0.8402,
+            "totalP50": 0.4635
           }
         },
         {
@@ -861,10 +861,10 @@
           },
           "pass": true,
           "latencyMs": {
-            "routerP95": 0.0276,
-            "rulesP95": 0.4765,
-            "totalP95": 0.5154,
-            "totalP50": 0.4455
+            "routerP95": 0.0395,
+            "rulesP95": 0.7676,
+            "totalP95": 0.85,
+            "totalP50": 0.4702
           }
         },
         {
@@ -894,10 +894,10 @@
           },
           "pass": true,
           "latencyMs": {
-            "routerP95": 0.0268,
-            "rulesP95": 0.4642,
-            "totalP95": 0.4995,
-            "totalP50": 0.4465
+            "routerP95": 0.0431,
+            "rulesP95": 1.2643,
+            "totalP95": 1.4701,
+            "totalP50": 0.4585
           }
         },
         {
@@ -927,10 +927,10 @@
           },
           "pass": true,
           "latencyMs": {
-            "routerP95": 0.0627,
-            "rulesP95": 3.594,
-            "totalP95": 3.684,
-            "totalP50": 0.5312
+            "routerP95": 0.0728,
+            "rulesP95": 38.1201,
+            "totalP95": 38.2132,
+            "totalP50": 1.776
           }
         }
       ],
@@ -938,8 +938,8 @@
         "passRate": 1.0,
         "passed": 20,
         "total": 20,
-        "totalP95MaxMs": 3.684,
-        "rulesP95MaxMs": 3.594
+        "totalP95MaxMs": 38.2132,
+        "rulesP95MaxMs": 38.1201
       }
     },
     {
@@ -972,19 +972,19 @@
           },
           "pass": true,
           "latencyMs": {
-            "pathMeasuredP95": 0.6804,
+            "pathMeasuredP95": 0.9805,
             "pathSimulatedMs": 0.0,
-            "totalMeasuredP95": 39.9624,
-            "totalProjectedP95": 39.9624,
-            "wallClockP95": 39.9883,
-            "routerP95": 0.0456
+            "totalMeasuredP95": 2.274,
+            "totalProjectedP95": 2.274,
+            "wallClockP95": 2.2987,
+            "routerP95": 0.0419
           },
           "lastPerformance": {
-            "routerMs": 0.051,
-            "pathMeasuredMs": 0.6804,
+            "routerMs": 0.0584,
+            "pathMeasuredMs": 0.9805,
             "pathSimulatedMs": 0.0,
-            "totalMeasuredMs": 0.7314,
-            "totalProjectedMs": 0.7314
+            "totalMeasuredMs": 1.0389,
+            "totalProjectedMs": 1.0389
           }
         },
         {
@@ -1008,19 +1008,19 @@
           },
           "pass": true,
           "latencyMs": {
-            "pathMeasuredP95": 0.5489,
+            "pathMeasuredP95": 0.6169,
             "pathSimulatedMs": 0.0,
-            "totalMeasuredP95": 1.4286,
-            "totalProjectedP95": 1.4286,
-            "wallClockP95": 1.5514,
-            "routerP95": 0.0235
+            "totalMeasuredP95": 1.8088,
+            "totalProjectedP95": 1.8088,
+            "wallClockP95": 1.8389,
+            "routerP95": 0.0492
           },
           "lastPerformance": {
-            "routerMs": 0.0569,
-            "pathMeasuredMs": 0.5489,
+            "routerMs": 0.0317,
+            "pathMeasuredMs": 0.6169,
             "pathSimulatedMs": 0.0,
-            "totalMeasuredMs": 0.6058,
-            "totalProjectedMs": 0.6058
+            "totalMeasuredMs": 0.6486,
+            "totalProjectedMs": 0.6486
           }
         },
         {
@@ -1044,19 +1044,19 @@
           },
           "pass": true,
           "latencyMs": {
-            "pathMeasuredP95": 0.504,
+            "pathMeasuredP95": 0.4296,
             "pathSimulatedMs": 145.0,
-            "totalMeasuredP95": 0.6881,
-            "totalProjectedP95": 145.6881,
-            "wallClockP95": 0.7087,
-            "routerP95": 0.0084
+            "totalMeasuredP95": 1.2338,
+            "totalProjectedP95": 146.2338,
+            "wallClockP95": 1.2764,
+            "routerP95": 0.0103
           },
           "lastPerformance": {
-            "routerMs": 0.0262,
-            "pathMeasuredMs": 0.504,
+            "routerMs": 0.015,
+            "pathMeasuredMs": 0.4296,
             "pathSimulatedMs": 145.0,
-            "totalMeasuredMs": 0.5302,
-            "totalProjectedMs": 145.5302
+            "totalMeasuredMs": 0.4446,
+            "totalProjectedMs": 145.4446
           }
         },
         {
@@ -1083,17 +1083,17 @@
           "latencyMs": {
             "pathMeasuredP95": 0.0,
             "pathSimulatedMs": 45.0,
-            "totalMeasuredP95": 0.0495,
-            "totalProjectedP95": 45.0495,
-            "wallClockP95": 0.0598,
-            "routerP95": 0.051
+            "totalMeasuredP95": 0.0181,
+            "totalProjectedP95": 45.0181,
+            "wallClockP95": 0.023,
+            "routerP95": 0.0165
           },
           "lastPerformance": {
-            "routerMs": 0.0466,
+            "routerMs": 0.0161,
             "pathMeasuredMs": 0.0,
             "pathSimulatedMs": 45.0,
-            "totalMeasuredMs": 0.0466,
-            "totalProjectedMs": 45.0466
+            "totalMeasuredMs": 0.0161,
+            "totalProjectedMs": 45.0161
           }
         },
         {
@@ -1120,17 +1120,17 @@
           "latencyMs": {
             "pathMeasuredP95": 0.0,
             "pathSimulatedMs": 45.0,
-            "totalMeasuredP95": 0.0693,
-            "totalProjectedP95": 45.0693,
-            "wallClockP95": 0.0798,
-            "routerP95": 0.0626
+            "totalMeasuredP95": 0.0198,
+            "totalProjectedP95": 45.0198,
+            "wallClockP95": 0.0242,
+            "routerP95": 0.0196
           },
           "lastPerformance": {
-            "routerMs": 0.0454,
+            "routerMs": 0.0194,
             "pathMeasuredMs": 0.0,
             "pathSimulatedMs": 45.0,
-            "totalMeasuredMs": 0.0454,
-            "totalProjectedMs": 45.0454
+            "totalMeasuredMs": 0.0194,
+            "totalProjectedMs": 45.0194
           }
         }
       ],
@@ -1141,15 +1141,15 @@
         "byExecutionMode": {
           "AGENTIC": {
             "cases": 1,
-            "projectedP95MaxMs": 145.69
+            "projectedP95MaxMs": 146.23
           },
           "DETERMINISTIC": {
             "cases": 2,
-            "projectedP95MaxMs": 39.96
+            "projectedP95MaxMs": 2.27
           },
           "APIM_DIRECT": {
             "cases": 2,
-            "projectedP95MaxMs": 45.07
+            "projectedP95MaxMs": 45.02
           }
         }
       }

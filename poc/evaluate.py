@@ -14,7 +14,7 @@ from poc.authoring import (
     split_yaml_health_review,
 )
 from poc.engines import (
-    ANSWER_KEY_PATH,
+    RESULTS_PATH,
     YAML_PATH,
     YAML_RELEASE,
     JDM_PATH,
@@ -375,7 +375,7 @@ def _measure(engine, cases, timing_facts, locale_misses, mutant_caught, audit_en
 
 
 def run() -> dict:
-    answer_key = json.loads(ANSWER_KEY_PATH.read_text(encoding="utf-8"))
+    answer_key = json.loads(RESULTS_PATH.read_text(encoding="utf-8"))
     cases = answer_key["cases"]
     yaml_doc = yaml.safe_load(YAML_PATH.read_bytes())
     jdm_doc = json.loads(JDM_PATH.read_text(encoding="utf-8"))
@@ -528,7 +528,7 @@ def main(argv=None) -> int:
         write_releases()
         return 0
     report = run()
-    destination = ANSWER_KEY_PATH.parents[1] / "evaluation" / "report.json"
+    destination = RESULTS_PATH.parents[1] / "evaluation" / "report.json"
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     perf_paths = write_performance_artifacts(selection=report["selection"])

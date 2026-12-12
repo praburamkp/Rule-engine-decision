@@ -37,9 +37,9 @@ The management write-up is **`docs/rules-engine-selection.docx`**. The same scor
 |---|---|
 | `rules/execution_router.yaml` | Golden routing rules |
 | `rules/assistant_performance.jdm.json` | Assistant-turn rules (ZEN) |
-| `answer_key/routing_cases.json` | 8 router answer-key cases |
-| `answer_key/cases.json` | 20 assistant-turn answer-key cases |
-| `answer_key/journey_cases.json` | 5 end-to-end journeys |
+| `results/routing_cases.json` | 8 router answer-key cases |
+| `results/cases.json` | 20 assistant-turn answer-key cases |
+| `results/journey_cases.json` | 5 end-to-end journeys |
 
 ```powershell
 python -m pip install -r requirements.txt
