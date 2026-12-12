@@ -14,7 +14,7 @@ from poc.authoring import (
     split_yaml_health_review,
 )
 from poc.engines import (
-    ORACLE_PATH,
+    ANSWER_KEY_PATH,
     YAML_PATH,
     YAML_RELEASE,
     JDM_PATH,
@@ -47,7 +47,7 @@ TIMING_RUNS = 1000
 LATENCY_BUDGET_MS = 50
 
 
-def run_oracle(engine, cases) -> list:
+def run_answer_key(engine, cases) -> list:
     failures = []
     for case in cases:
         try:
@@ -328,7 +328,7 @@ def _build_selection(rows, drools) -> dict:
 def _decision_text(ranking, drools_reason) -> str:
     governed = [row for row in ranking if row["passed"] == row["cases"] and row["audit"]]
     if not governed:
-        return "No executed option passed every oracle case and the approval gate."
+        return "No executed option passed every answer-key case and the approval gate."
     best = max(row["weighted"] for row in governed)
     leaders = [row for row in governed if row["weighted"] == best]
     jdm_leaders = [row for row in leaders if row["artifact"] == "jdm"]
@@ -355,7 +355,7 @@ def _decision_text(ranking, drools_reason) -> str:
     naked_text = " and ".join(naked)
     return (
         f"Recommendation: {chosen['label']}. {action}{tie} "
-        f"{naked_text} matched the oracle and have no approval check, so a changed file is live as soon as it is loaded. "
+        f"{naked_text} matched the answer key and have no approval check, so a changed file is live as soon as it is loaded. "
         "GoRules BRMS, the commercial editor, was not installed. This run scored the release gate that product adds "
         "in front of ZEN, not its screen editor. "
         f"Drools was not ranked. {drools_reason}"
@@ -378,7 +378,7 @@ def write_releases() -> None:
 
 
 def _measure(engine, cases, timing_facts, locale_misses, mutant_caught, audit_enforced):
-    failures = run_oracle(engine, cases)
+    failures = run_answer_key(engine, cases)
     p95_ms = _p95_ms(engine, timing_facts)
     criteria, weighted, passed = _points(
         failures, len(cases), locale_misses, mutant_caught, audit_enforced, p95_ms
@@ -400,8 +400,8 @@ def _measure(engine, cases, timing_facts, locale_misses, mutant_caught, audit_en
 
 
 def run() -> dict:
-    oracle = json.loads(ORACLE_PATH.read_text(encoding="utf-8"))
-    cases = oracle["cases"]
+    answer_key = json.loads(ANSWER_KEY_PATH.read_text(encoding="utf-8"))
+    cases = answer_key["cases"]
     yaml_doc = yaml.safe_load(YAML_PATH.read_bytes())
     jdm_doc = json.loads(JDM_PATH.read_text(encoding="utf-8"))
     yaml_engine = YamlRules(yaml_doc)
@@ -424,10 +424,10 @@ def run() -> dict:
     yaml_locale = _locale_misses(YamlRules(split_yaml_health_review(yaml_doc)))
     jdm_locale = _locale_misses(ZenRules(split_jdm_health_review(jdm_doc)))
     yaml_mutant = any(
-        item["id"] == "02-latency-hard-stop" for item in run_oracle(YamlRules(mutate_age_floor_yaml(yaml_doc)), cases)
+        item["id"] == "02-latency-hard-stop" for item in run_answer_key(YamlRules(mutate_age_floor_yaml(yaml_doc)), cases)
     )
     jdm_mutant = any(
-        item["id"] == "02-latency-hard-stop" for item in run_oracle(ZenRules(mutate_age_floor_jdm(jdm_doc)), cases)
+        item["id"] == "02-latency-hard-stop" for item in run_answer_key(ZenRules(mutate_age_floor_jdm(jdm_doc)), cases)
     )
     def _rejects(engine, release_path) -> bool:
         try:
@@ -460,9 +460,9 @@ def run() -> dict:
     selection = _build_selection(rows, drools)
     decision = selection["recommendation"] + " " + _decision_text(rows, drools["reason"])
     return {
-        "ruleset": oracle["ruleset"],
-        "version": oracle["version"],
-        "oracleCases": len(cases),
+        "ruleset": answer_key["ruleset"],
+        "version": answer_key["version"],
+        "answerKeyCases": len(cases),
         "maxScore": MAX_SCORE,
         "weights": WEIGHTS,
         "latencyBudgetMs": LATENCY_BUDGET_MS,
@@ -478,7 +478,7 @@ def run() -> dict:
         "decision": decision,
         "sample": evaluate_assistant_turn(sample_case["facts"]),
         "notes": [
-            "Correctness scores 2 only when all 20 oracle cases match.",
+            "Correctness scores 2 only when all 20 answer-key cases match.",
             "Business editing scores 1 when the Malaysia risk-score change is a data edit and the probes pass. No editor UI was run, so no option scored 2.",
             "Git and CI scores 2 when a mutant that moves the latency hard stop from 8000 ms to 20000 ms fails case 02.",
             "Approval scores 2 when the release gate refuses a hash that is not in the release file.",
@@ -517,7 +517,7 @@ def _format_selection(selection: dict) -> list:
 def format_report(report) -> str:
     lines = [
         "Assistant and performance rules bake-off",
-        f"Oracle {report['oracleCases']} cases | ruleset {report['ruleset']} {report['version']} | ZEN {report['runtime']['zenEngine']}",
+        f"Answer key {report['answerKeyCases']} cases | ruleset {report['ruleset']} {report['version']} | ZEN {report['runtime']['zenEngine']}",
         "",
         f"{'Rank':<6}{'Option':<24}{'Score':>8}{'Cases':>10}{'p95 ms':>10}{'Audit':>8}{'Locale':>8}",
     ]
@@ -552,7 +552,7 @@ def main(argv=None) -> int:
         write_releases()
         return 0
     report = run()
-    destination = ORACLE_PATH.parents[1] / "evaluation" / "report.json"
+    destination = ANSWER_KEY_PATH.parents[1] / "evaluation" / "report.json"
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     perf_paths = write_performance_artifacts(selection=report["selection"])
