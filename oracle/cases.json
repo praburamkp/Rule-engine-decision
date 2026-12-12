@@ -1,0 +1,107 @@
+{
+  "ruleset": "uw-term-life",
+  "version": "1.3.0",
+  "hitPolicy": "first",
+  "cases": [
+    {
+      "id": "01-stp-clean-sg",
+      "facts": {"age": 35, "sumAssured": 200000, "smoker": false, "bmi": 24, "occupationClass": 1, "country": "SG", "disclosure": "none"},
+      "expected": {"decision": "Accept", "reasonCode": "STP_CLEAN", "evidenceRequired": []}
+    },
+    {
+      "id": "02-age-under-18",
+      "facts": {"age": 17, "sumAssured": 100000, "smoker": false, "bmi": 22, "occupationClass": 1, "country": "SG", "disclosure": "none"},
+      "expected": {"decision": "Decline", "reasonCode": "AGE_OUT_OF_RANGE", "evidenceRequired": []}
+    },
+    {
+      "id": "03-age-over-65",
+      "facts": {"age": 66, "sumAssured": 100000, "smoker": false, "bmi": 22, "occupationClass": 1, "country": "SG", "disclosure": "none"},
+      "expected": {"decision": "Decline", "reasonCode": "AGE_OUT_OF_RANGE", "evidenceRequired": []}
+    },
+    {
+      "id": "04-jurisdiction",
+      "facts": {"age": 40, "sumAssured": 300000, "smoker": false, "bmi": 24, "occupationClass": 1, "country": "ID", "disclosure": "none"},
+      "expected": {"decision": "Refer", "reasonCode": "JURISDICTION", "evidenceRequired": []}
+    },
+    {
+      "id": "05-medical-disclosure",
+      "facts": {"age": 40, "sumAssured": 300000, "smoker": false, "bmi": 24, "occupationClass": 1, "country": "MY", "disclosure": "material"},
+      "expected": {"decision": "Refer", "reasonCode": "MEDICAL_DISCLOSURE", "evidenceRequired": []}
+    },
+    {
+      "id": "06-health-decline",
+      "facts": {"age": 45, "sumAssured": 400000, "smoker": true, "bmi": 36, "occupationClass": 2, "country": "SG", "disclosure": "none"},
+      "expected": {"decision": "Decline", "reasonCode": "HEALTH_DECLINE", "evidenceRequired": []}
+    },
+    {
+      "id": "07-health-review",
+      "facts": {"age": 45, "sumAssured": 400000, "smoker": true, "bmi": 31, "occupationClass": 2, "country": "SG", "disclosure": "none"},
+      "expected": {"decision": "Refer", "reasonCode": "HEALTH_REVIEW", "evidenceRequired": []}
+    },
+    {
+      "id": "08-high-sum",
+      "facts": {"age": 32, "sumAssured": 1500000, "smoker": false, "bmi": 23, "occupationClass": 1, "country": "SG", "disclosure": "none"},
+      "expected": {"decision": "Refer", "reasonCode": "HIGH_SUM_ASSURED", "evidenceRequired": []}
+    },
+    {
+      "id": "09-occupation",
+      "facts": {"age": 38, "sumAssured": 400000, "smoker": false, "bmi": 26, "occupationClass": 4, "country": "MY", "disclosure": "none"},
+      "expected": {"decision": "Refer", "reasonCode": "OCCUPATION", "evidenceRequired": []}
+    },
+    {
+      "id": "10-accept-with-evidence",
+      "facts": {"age": 50, "sumAssured": 400000, "smoker": false, "bmi": 27, "occupationClass": 2, "country": "SG", "disclosure": "none"},
+      "expected": {"decision": "Accept", "reasonCode": "STP_WITH_EVIDENCE", "evidenceRequired": ["GP_REPORT"]}
+    },
+    {
+      "id": "11-age-18-inclusive",
+      "facts": {"age": 18, "sumAssured": 200000, "smoker": false, "bmi": 24, "occupationClass": 1, "country": "SG", "disclosure": "none"},
+      "expected": {"decision": "Accept", "reasonCode": "STP_CLEAN", "evidenceRequired": []}
+    },
+    {
+      "id": "12-age-65-needs-evidence",
+      "facts": {"age": 65, "sumAssured": 200000, "smoker": false, "bmi": 24, "occupationClass": 1, "country": "SG", "disclosure": "none"},
+      "expected": {"decision": "Accept", "reasonCode": "STP_WITH_EVIDENCE", "evidenceRequired": ["GP_REPORT"]}
+    },
+    {
+      "id": "13-clean-upper-bounds",
+      "facts": {"age": 45, "sumAssured": 250000, "smoker": false, "bmi": 29.9, "occupationClass": 1, "country": "SG", "disclosure": "none"},
+      "expected": {"decision": "Accept", "reasonCode": "STP_CLEAN", "evidenceRequired": []}
+    },
+    {
+      "id": "14-bmi-30-nonsmoker",
+      "facts": {"age": 35, "sumAssured": 200000, "smoker": false, "bmi": 30, "occupationClass": 1, "country": "SG", "disclosure": "none"},
+      "expected": {"decision": "Accept", "reasonCode": "STP_WITH_EVIDENCE", "evidenceRequired": ["GP_REPORT"]}
+    },
+    {
+      "id": "15-bmi-30-smoker",
+      "facts": {"age": 45, "sumAssured": 400000, "smoker": true, "bmi": 30, "occupationClass": 2, "country": "SG", "disclosure": "none"},
+      "expected": {"decision": "Refer", "reasonCode": "HEALTH_REVIEW", "evidenceRequired": []}
+    },
+    {
+      "id": "16-bmi-35-smoker",
+      "facts": {"age": 45, "sumAssured": 400000, "smoker": true, "bmi": 35, "occupationClass": 2, "country": "SG", "disclosure": "none"},
+      "expected": {"decision": "Decline", "reasonCode": "HEALTH_DECLINE", "evidenceRequired": []}
+    },
+    {
+      "id": "17-bmi-34-9-smoker",
+      "facts": {"age": 45, "sumAssured": 400000, "smoker": true, "bmi": 34.9, "occupationClass": 2, "country": "SG", "disclosure": "none"},
+      "expected": {"decision": "Refer", "reasonCode": "HEALTH_REVIEW", "evidenceRequired": []}
+    },
+    {
+      "id": "18-sum-1000000-exact",
+      "facts": {"age": 35, "sumAssured": 1000000, "smoker": false, "bmi": 24, "occupationClass": 1, "country": "SG", "disclosure": "none"},
+      "expected": {"decision": "Accept", "reasonCode": "STP_WITH_EVIDENCE", "evidenceRequired": ["GP_REPORT"]}
+    },
+    {
+      "id": "19-sum-1000001",
+      "facts": {"age": 35, "sumAssured": 1000001, "smoker": false, "bmi": 24, "occupationClass": 1, "country": "SG", "disclosure": "none"},
+      "expected": {"decision": "Refer", "reasonCode": "HIGH_SUM_ASSURED", "evidenceRequired": []}
+    },
+    {
+      "id": "20-occupation-at-250000",
+      "facts": {"age": 35, "sumAssured": 250000, "smoker": false, "bmi": 24, "occupationClass": 4, "country": "SG", "disclosure": "none"},
+      "expected": {"decision": "Accept", "reasonCode": "STP_CLEAN", "evidenceRequired": []}
+    }
+  ]
+}

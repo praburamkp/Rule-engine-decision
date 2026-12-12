@@ -1,0 +1,98 @@
+package uw.termlife;
+
+// Same term-life decision as rules/uw_term_life.yaml and rules/uw_term_life.jdm.json.
+// First-hit order is expressed with salience. This file is the Drools authoring
+// artifact. The scorecard does not execute it unless a JDK is on PATH.
+
+declare Applicant
+    age : int
+    sumAssured : long
+    smoker : boolean
+    bmi : double
+    occupationClass : int
+    country : String
+    disclosure : String
+    decision : String
+    reasonCode : String
+    evidence : String
+end
+
+rule "Age under 18"
+    salience 100
+    when
+        $a : Applicant(decision == null, age < 18)
+    then
+        modify($a) { setDecision("Decline"), setReasonCode("AGE_OUT_OF_RANGE"), setEvidence("") };
+end
+
+rule "Age over 65"
+    salience 90
+    when
+        $a : Applicant(decision == null, age > 65)
+    then
+        modify($a) { setDecision("Decline"), setReasonCode("AGE_OUT_OF_RANGE"), setEvidence("") };
+end
+
+rule "Jurisdiction"
+    salience 80
+    when
+        $a : Applicant(decision == null, country not in ("SG", "MY"))
+    then
+        modify($a) { setDecision("Refer"), setReasonCode("JURISDICTION"), setEvidence("") };
+end
+
+rule "Medical disclosure"
+    salience 70
+    when
+        $a : Applicant(decision == null, disclosure == "material")
+    then
+        modify($a) { setDecision("Refer"), setReasonCode("MEDICAL_DISCLOSURE"), setEvidence("") };
+end
+
+rule "Health decline"
+    salience 60
+    when
+        $a : Applicant(decision == null, smoker == true, bmi >= 35)
+    then
+        modify($a) { setDecision("Decline"), setReasonCode("HEALTH_DECLINE"), setEvidence("") };
+end
+
+rule "Health review"
+    salience 50
+    when
+        $a : Applicant(decision == null, smoker == true, bmi >= 30)
+    then
+        modify($a) { setDecision("Refer"), setReasonCode("HEALTH_REVIEW"), setEvidence("") };
+end
+
+rule "High sum assured"
+    salience 40
+    when
+        $a : Applicant(decision == null, sumAssured > 1000000)
+    then
+        modify($a) { setDecision("Refer"), setReasonCode("HIGH_SUM_ASSURED"), setEvidence("") };
+end
+
+rule "Occupation class 4"
+    salience 30
+    when
+        $a : Applicant(decision == null, occupationClass == 4, sumAssured > 250000)
+    then
+        modify($a) { setDecision("Refer"), setReasonCode("OCCUPATION"), setEvidence("") };
+end
+
+rule "Straight through clean"
+    salience 20
+    when
+        $a : Applicant(decision == null, age >= 18, age <= 45, smoker == false, bmi < 30, sumAssured <= 250000)
+    then
+        modify($a) { setDecision("Accept"), setReasonCode("STP_CLEAN"), setEvidence("") };
+end
+
+rule "Straight through with evidence"
+    salience 10
+    when
+        $a : Applicant(decision == null)
+    then
+        modify($a) { setDecision("Accept"), setReasonCode("STP_WITH_EVIDENCE"), setEvidence("GP_REPORT") };
+end

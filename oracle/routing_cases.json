@@ -1,0 +1,130 @@
+{
+  "ruleset": "execution-router",
+  "version": "1.0.0",
+  "cases": [
+    {
+      "id": "rt-01-servicing-read",
+      "context": {
+        "domain": "servicing",
+        "intent": "policy_status",
+        "regulatedDecision": false,
+        "dataCompleteness": "complete",
+        "channel": "web"
+      },
+      "expected": {
+        "executionMode": "APIM_DIRECT",
+        "reasonCode": "GOLDEN_READ_API",
+        "apimOperation": "policy-servicing-v1"
+      }
+    },
+    {
+      "id": "rt-02-partner-quote",
+      "context": {
+        "domain": "quote",
+        "intent": "new_business_quote",
+        "regulatedDecision": false,
+        "dataCompleteness": "complete",
+        "channel": "api_partner"
+      },
+      "expected": {
+        "executionMode": "APIM_DIRECT",
+        "reasonCode": "GOLDEN_PARTNER_QUOTE",
+        "apimOperation": "product-pricing-v2"
+      }
+    },
+    {
+      "id": "rt-03-uw-deterministic",
+      "context": {
+        "domain": "underwriting",
+        "intent": "underwrite_decision",
+        "regulatedDecision": true,
+        "dataCompleteness": "complete",
+        "channel": "agent_portal"
+      },
+      "expected": {
+        "executionMode": "DETERMINISTIC",
+        "reasonCode": "GOLDEN_STP_RULES",
+        "apimOperation": ""
+      }
+    },
+    {
+      "id": "rt-04-claims-stp",
+      "context": {
+        "domain": "claims",
+        "intent": "claim_payment",
+        "regulatedDecision": true,
+        "dataCompleteness": "complete",
+        "claimAmount": 1200,
+        "fraudSignal": false,
+        "channel": "web"
+      },
+      "expected": {
+        "executionMode": "DETERMINISTIC",
+        "reasonCode": "GOLDEN_CLAIMS_STP",
+        "apimOperation": ""
+      }
+    },
+    {
+      "id": "rt-05-partial-uw-agentic",
+      "context": {
+        "domain": "underwriting",
+        "intent": "underwrite_decision",
+        "regulatedDecision": true,
+        "dataCompleteness": "partial",
+        "channel": "web"
+      },
+      "expected": {
+        "executionMode": "AGENTIC",
+        "reasonCode": "GOLDEN_GATHER_THEN_RULES",
+        "apimOperation": ""
+      }
+    },
+    {
+      "id": "rt-06-fraud-agentic",
+      "context": {
+        "domain": "claims",
+        "intent": "claim_payment",
+        "regulatedDecision": true,
+        "dataCompleteness": "complete",
+        "claimAmount": 8000,
+        "fraudSignal": true,
+        "channel": "web"
+      },
+      "expected": {
+        "executionMode": "AGENTIC",
+        "reasonCode": "GOLDEN_FRAUD_AGENT",
+        "apimOperation": ""
+      }
+    },
+    {
+      "id": "rt-07-complaint-agentic",
+      "context": {
+        "domain": "servicing",
+        "intent": "complaint_escalation",
+        "regulatedDecision": false,
+        "dataCompleteness": "complete",
+        "channel": "web"
+      },
+      "expected": {
+        "executionMode": "AGENTIC",
+        "reasonCode": "GOLDEN_HUMAN_COMPLEX",
+        "apimOperation": ""
+      }
+    },
+    {
+      "id": "rt-08-default-agentic",
+      "context": {
+        "domain": "marketing",
+        "intent": "campaign_question",
+        "regulatedDecision": false,
+        "dataCompleteness": "partial",
+        "channel": "web"
+      },
+      "expected": {
+        "executionMode": "AGENTIC",
+        "reasonCode": "GOLDEN_DEFAULT_AGENT",
+        "apimOperation": ""
+      }
+    }
+  ]
+}

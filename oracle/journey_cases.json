@@ -1,0 +1,133 @@
+{
+  "description": "End-to-end agentic architecture journeys: golden router then path execution.",
+  "version": "1.0.0",
+  "simulatedLatencyMs": {
+    "APIM_DIRECT": 45,
+    "AGENTIC": 120,
+    "AGENTIC_after_gather": 25
+  },
+  "cases": [
+    {
+      "id": "jy-01-uw-stp-clean",
+      "context": {
+        "domain": "underwriting",
+        "intent": "underwrite_decision",
+        "regulatedDecision": true,
+        "dataCompleteness": "complete",
+        "channel": "agent_portal"
+      },
+      "facts": {
+        "age": 35,
+        "sumAssured": 200000,
+        "smoker": false,
+        "bmi": 24,
+        "occupationClass": 1,
+        "country": "SG",
+        "disclosure": "none"
+      },
+      "expectedRoute": {
+        "executionMode": "DETERMINISTIC",
+        "reasonCode": "GOLDEN_STP_RULES"
+      },
+      "expectedOutcome": {
+        "decision": "Accept",
+        "reasonCode": "STP_CLEAN"
+      }
+    },
+    {
+      "id": "jy-02-uw-refer-rules",
+      "context": {
+        "domain": "underwriting",
+        "intent": "underwrite_decision",
+        "regulatedDecision": true,
+        "dataCompleteness": "complete",
+        "channel": "agent_portal"
+      },
+      "facts": {
+        "age": 45,
+        "sumAssured": 400000,
+        "smoker": true,
+        "bmi": 31,
+        "occupationClass": 2,
+        "country": "SG",
+        "disclosure": "none"
+      },
+      "expectedRoute": {
+        "executionMode": "DETERMINISTIC",
+        "reasonCode": "GOLDEN_STP_RULES"
+      },
+      "expectedOutcome": {
+        "decision": "Refer",
+        "reasonCode": "HEALTH_REVIEW"
+      }
+    },
+    {
+      "id": "jy-03-uw-partial-agent-then-rules",
+      "context": {
+        "domain": "underwriting",
+        "intent": "underwrite_decision",
+        "regulatedDecision": true,
+        "dataCompleteness": "partial",
+        "channel": "web"
+      },
+      "facts": {
+        "age": 35,
+        "sumAssured": 200000,
+        "smoker": false,
+        "bmi": 24,
+        "occupationClass": 1,
+        "country": "SG",
+        "disclosure": "none"
+      },
+      "expectedRoute": {
+        "executionMode": "AGENTIC",
+        "reasonCode": "GOLDEN_GATHER_THEN_RULES"
+      },
+      "expectedOutcome": {
+        "decision": "Accept",
+        "reasonCode": "STP_CLEAN"
+      },
+      "notes": "Agent path simulates gather step then invokes the same underwriting rules."
+    },
+    {
+      "id": "jy-04-policy-status-apim",
+      "context": {
+        "domain": "servicing",
+        "intent": "policy_status",
+        "regulatedDecision": false,
+        "dataCompleteness": "complete",
+        "channel": "web",
+        "policyNumber": "PL-908877"
+      },
+      "expectedRoute": {
+        "executionMode": "APIM_DIRECT",
+        "reasonCode": "GOLDEN_READ_API",
+        "apimOperation": "policy-servicing-v1"
+      },
+      "expectedOutcome": {
+        "decision": "OK",
+        "reasonCode": "APIM_POLICY_STATUS"
+      }
+    },
+    {
+      "id": "jy-05-partner-quote-apim",
+      "context": {
+        "domain": "quote",
+        "intent": "new_business_quote",
+        "regulatedDecision": false,
+        "dataCompleteness": "complete",
+        "channel": "api_partner",
+        "productCode": "TERM-20"
+      },
+      "expectedRoute": {
+        "executionMode": "APIM_DIRECT",
+        "reasonCode": "GOLDEN_PARTNER_QUOTE",
+        "apimOperation": "product-pricing-v2"
+      },
+      "expectedOutcome": {
+        "decision": "OK",
+        "reasonCode": "APIM_QUOTE"
+      }
+    }
+  ]
+}

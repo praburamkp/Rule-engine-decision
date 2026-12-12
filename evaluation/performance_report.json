@@ -1,0 +1,1162 @@
+{
+  "generatedAt": "2026-12-12T07:27:24.898129+00:00",
+  "architecture": {
+    "pattern": "Agentic AI with golden-rules router",
+    "paths": {
+      "AGENTIC": "Orchestrator LLM plus tools (simulated overhead in POC)",
+      "DETERMINISTIC": "Versioned rules engine (ZEN, measured)",
+      "APIM_DIRECT": "REST via API Management (simulated latency in POC)"
+    }
+  },
+  "methodology": {
+    "warmupPerCase": 10,
+    "samplesPerCase": 50,
+    "underwritingContext": {
+      "domain": "underwriting",
+      "intent": "underwrite_decision",
+      "regulatedDecision": true,
+      "dataCompleteness": "complete",
+      "channel": "agent_portal"
+    },
+    "note": "totalProjectedMs adds documented simulation for agent and APIM paths; rules and router are measured."
+  },
+  "suites": [
+    {
+      "name": "golden_execution_routing",
+      "description": "Router chooses AGENTIC, DETERMINISTIC, or APIM_DIRECT before LLM or APIM.",
+      "ruleset": "execution-router",
+      "version": "1.0.0",
+      "cases": [
+        {
+          "id": "rt-01-servicing-read",
+          "context": {
+            "domain": "servicing",
+            "intent": "policy_status",
+            "regulatedDecision": false,
+            "dataCompleteness": "complete",
+            "channel": "web"
+          },
+          "expected": {
+            "executionMode": "APIM_DIRECT",
+            "reasonCode": "GOLDEN_READ_API",
+            "apimOperation": "policy-servicing-v1"
+          },
+          "actual": {
+            "executionMode": "APIM_DIRECT",
+            "reasonCode": "GOLDEN_READ_API",
+            "apimOperation": "policy-servicing-v1"
+          },
+          "pass": true,
+          "latencyMs": {
+            "min": 0.0076,
+            "p50": 0.0078,
+            "p95": 0.0082,
+            "max": 0.0094
+          }
+        },
+        {
+          "id": "rt-02-partner-quote",
+          "context": {
+            "domain": "quote",
+            "intent": "new_business_quote",
+            "regulatedDecision": false,
+            "dataCompleteness": "complete",
+            "channel": "api_partner"
+          },
+          "expected": {
+            "executionMode": "APIM_DIRECT",
+            "reasonCode": "GOLDEN_PARTNER_QUOTE",
+            "apimOperation": "product-pricing-v2"
+          },
+          "actual": {
+            "executionMode": "APIM_DIRECT",
+            "reasonCode": "GOLDEN_PARTNER_QUOTE",
+            "apimOperation": "product-pricing-v2"
+          },
+          "pass": true,
+          "latencyMs": {
+            "min": 0.0088,
+            "p50": 0.0091,
+            "p95": 0.0307,
+            "max": 0.3712
+          }
+        },
+        {
+          "id": "rt-03-uw-deterministic",
+          "context": {
+            "domain": "underwriting",
+            "intent": "underwrite_decision",
+            "regulatedDecision": true,
+            "dataCompleteness": "complete",
+            "channel": "agent_portal"
+          },
+          "expected": {
+            "executionMode": "DETERMINISTIC",
+            "reasonCode": "GOLDEN_STP_RULES",
+            "apimOperation": ""
+          },
+          "actual": {
+            "executionMode": "DETERMINISTIC",
+            "reasonCode": "GOLDEN_STP_RULES",
+            "apimOperation": ""
+          },
+          "pass": true,
+          "latencyMs": {
+            "min": 0.0091,
+            "p50": 0.0094,
+            "p95": 0.0097,
+            "max": 0.01
+          }
+        },
+        {
+          "id": "rt-04-claims-stp",
+          "context": {
+            "domain": "claims",
+            "intent": "claim_payment",
+            "regulatedDecision": true,
+            "dataCompleteness": "complete",
+            "claimAmount": 1200,
+            "fraudSignal": false,
+            "channel": "web"
+          },
+          "expected": {
+            "executionMode": "DETERMINISTIC",
+            "reasonCode": "GOLDEN_CLAIMS_STP",
+            "apimOperation": ""
+          },
+          "actual": {
+            "executionMode": "DETERMINISTIC",
+            "reasonCode": "GOLDEN_CLAIMS_STP",
+            "apimOperation": ""
+          },
+          "pass": true,
+          "latencyMs": {
+            "min": 0.0145,
+            "p50": 0.0147,
+            "p95": 0.0152,
+            "max": 0.0201
+          }
+        },
+        {
+          "id": "rt-05-partial-uw-agentic",
+          "context": {
+            "domain": "underwriting",
+            "intent": "underwrite_decision",
+            "regulatedDecision": true,
+            "dataCompleteness": "partial",
+            "channel": "web"
+          },
+          "expected": {
+            "executionMode": "AGENTIC",
+            "reasonCode": "GOLDEN_GATHER_THEN_RULES",
+            "apimOperation": ""
+          },
+          "actual": {
+            "executionMode": "AGENTIC",
+            "reasonCode": "GOLDEN_GATHER_THEN_RULES",
+            "apimOperation": ""
+          },
+          "pass": true,
+          "latencyMs": {
+            "min": 0.0117,
+            "p50": 0.012,
+            "p95": 0.0123,
+            "max": 0.0171
+          }
+        },
+        {
+          "id": "rt-06-fraud-agentic",
+          "context": {
+            "domain": "claims",
+            "intent": "claim_payment",
+            "regulatedDecision": true,
+            "dataCompleteness": "complete",
+            "claimAmount": 8000,
+            "fraudSignal": true,
+            "channel": "web"
+          },
+          "expected": {
+            "executionMode": "AGENTIC",
+            "reasonCode": "GOLDEN_FRAUD_AGENT",
+            "apimOperation": ""
+          },
+          "actual": {
+            "executionMode": "AGENTIC",
+            "reasonCode": "GOLDEN_FRAUD_AGENT",
+            "apimOperation": ""
+          },
+          "pass": true,
+          "latencyMs": {
+            "min": 0.018,
+            "p50": 0.0183,
+            "p95": 0.0187,
+            "max": 0.0232
+          }
+        },
+        {
+          "id": "rt-07-complaint-agentic",
+          "context": {
+            "domain": "servicing",
+            "intent": "complaint_escalation",
+            "regulatedDecision": false,
+            "dataCompleteness": "complete",
+            "channel": "web"
+          },
+          "expected": {
+            "executionMode": "AGENTIC",
+            "reasonCode": "GOLDEN_HUMAN_COMPLEX",
+            "apimOperation": ""
+          },
+          "actual": {
+            "executionMode": "AGENTIC",
+            "reasonCode": "GOLDEN_HUMAN_COMPLEX",
+            "apimOperation": ""
+          },
+          "pass": true,
+          "latencyMs": {
+            "min": 0.0146,
+            "p50": 0.0148,
+            "p95": 0.0152,
+            "max": 0.0201
+          }
+        },
+        {
+          "id": "rt-08-default-agentic",
+          "context": {
+            "domain": "marketing",
+            "intent": "campaign_question",
+            "regulatedDecision": false,
+            "dataCompleteness": "partial",
+            "channel": "web"
+          },
+          "expected": {
+            "executionMode": "AGENTIC",
+            "reasonCode": "GOLDEN_DEFAULT_AGENT",
+            "apimOperation": ""
+          },
+          "actual": {
+            "executionMode": "AGENTIC",
+            "reasonCode": "GOLDEN_DEFAULT_AGENT",
+            "apimOperation": ""
+          },
+          "pass": true,
+          "latencyMs": {
+            "min": 0.0128,
+            "p50": 0.0132,
+            "p95": 0.0135,
+            "max": 0.0179
+          }
+        }
+      ],
+      "summary": {
+        "passRate": 1.0,
+        "passed": 8,
+        "total": 8,
+        "routerP95MaxMs": 0.0307,
+        "routerP50MedianMs": 0.0126
+      }
+    },
+    {
+      "name": "underwriting_via_router",
+      "description": "Golden route DETERMINISTIC then ZEN term-life rules (release gate).",
+      "engine": "ZEN + release gate",
+      "cases": [
+        {
+          "id": "01-stp-clean-sg",
+          "executionMode": "DETERMINISTIC",
+          "routeReason": "GOLDEN_STP_RULES",
+          "facts": {
+            "age": 35,
+            "sumAssured": 200000,
+            "smoker": false,
+            "bmi": 24,
+            "occupationClass": 1,
+            "country": "SG",
+            "disclosure": "none"
+          },
+          "expected": {
+            "decision": "Accept",
+            "reasonCode": "STP_CLEAN",
+            "evidenceRequired": []
+          },
+          "actual": {
+            "decision": "Accept",
+            "reasonCodes": [
+              "STP_CLEAN"
+            ],
+            "evidenceRequired": []
+          },
+          "pass": true,
+          "latencyMs": {
+            "routerP95": 0.0213,
+            "rulesP95": 0.5651,
+            "totalP95": 0.5952,
+            "totalP50": 0.4365
+          }
+        },
+        {
+          "id": "02-age-under-18",
+          "executionMode": "DETERMINISTIC",
+          "routeReason": "GOLDEN_STP_RULES",
+          "facts": {
+            "age": 17,
+            "sumAssured": 100000,
+            "smoker": false,
+            "bmi": 22,
+            "occupationClass": 1,
+            "country": "SG",
+            "disclosure": "none"
+          },
+          "expected": {
+            "decision": "Decline",
+            "reasonCode": "AGE_OUT_OF_RANGE",
+            "evidenceRequired": []
+          },
+          "actual": {
+            "decision": "Decline",
+            "reasonCodes": [
+              "AGE_OUT_OF_RANGE"
+            ],
+            "evidenceRequired": []
+          },
+          "pass": true,
+          "latencyMs": {
+            "routerP95": 0.0426,
+            "rulesP95": 0.7977,
+            "totalP95": 0.8313,
+            "totalP50": 0.4497
+          }
+        },
+        {
+          "id": "03-age-over-65",
+          "executionMode": "DETERMINISTIC",
+          "routeReason": "GOLDEN_STP_RULES",
+          "facts": {
+            "age": 66,
+            "sumAssured": 100000,
+            "smoker": false,
+            "bmi": 22,
+            "occupationClass": 1,
+            "country": "SG",
+            "disclosure": "none"
+          },
+          "expected": {
+            "decision": "Decline",
+            "reasonCode": "AGE_OUT_OF_RANGE",
+            "evidenceRequired": []
+          },
+          "actual": {
+            "decision": "Decline",
+            "reasonCodes": [
+              "AGE_OUT_OF_RANGE"
+            ],
+            "evidenceRequired": []
+          },
+          "pass": true,
+          "latencyMs": {
+            "routerP95": 0.0547,
+            "rulesP95": 0.8504,
+            "totalP95": 0.9183,
+            "totalP50": 0.5297
+          }
+        },
+        {
+          "id": "04-jurisdiction",
+          "executionMode": "DETERMINISTIC",
+          "routeReason": "GOLDEN_STP_RULES",
+          "facts": {
+            "age": 40,
+            "sumAssured": 300000,
+            "smoker": false,
+            "bmi": 24,
+            "occupationClass": 1,
+            "country": "ID",
+            "disclosure": "none"
+          },
+          "expected": {
+            "decision": "Refer",
+            "reasonCode": "JURISDICTION",
+            "evidenceRequired": []
+          },
+          "actual": {
+            "decision": "Refer",
+            "reasonCodes": [
+              "JURISDICTION"
+            ],
+            "evidenceRequired": []
+          },
+          "pass": true,
+          "latencyMs": {
+            "routerP95": 0.0417,
+            "rulesP95": 0.9236,
+            "totalP95": 0.9762,
+            "totalP50": 0.4389
+          }
+        },
+        {
+          "id": "05-medical-disclosure",
+          "executionMode": "DETERMINISTIC",
+          "routeReason": "GOLDEN_STP_RULES",
+          "facts": {
+            "age": 40,
+            "sumAssured": 300000,
+            "smoker": false,
+            "bmi": 24,
+            "occupationClass": 1,
+            "country": "MY",
+            "disclosure": "material"
+          },
+          "expected": {
+            "decision": "Refer",
+            "reasonCode": "MEDICAL_DISCLOSURE",
+            "evidenceRequired": []
+          },
+          "actual": {
+            "decision": "Refer",
+            "reasonCodes": [
+              "MEDICAL_DISCLOSURE"
+            ],
+            "evidenceRequired": []
+          },
+          "pass": true,
+          "latencyMs": {
+            "routerP95": 0.0284,
+            "rulesP95": 0.722,
+            "totalP95": 0.8183,
+            "totalP50": 0.4314
+          }
+        },
+        {
+          "id": "06-health-decline",
+          "executionMode": "DETERMINISTIC",
+          "routeReason": "GOLDEN_STP_RULES",
+          "facts": {
+            "age": 45,
+            "sumAssured": 400000,
+            "smoker": true,
+            "bmi": 36,
+            "occupationClass": 2,
+            "country": "SG",
+            "disclosure": "none"
+          },
+          "expected": {
+            "decision": "Decline",
+            "reasonCode": "HEALTH_DECLINE",
+            "evidenceRequired": []
+          },
+          "actual": {
+            "decision": "Decline",
+            "reasonCodes": [
+              "HEALTH_DECLINE"
+            ],
+            "evidenceRequired": []
+          },
+          "pass": true,
+          "latencyMs": {
+            "routerP95": 0.0341,
+            "rulesP95": 0.5578,
+            "totalP95": 0.6047,
+            "totalP50": 0.4401
+          }
+        },
+        {
+          "id": "07-health-review",
+          "executionMode": "DETERMINISTIC",
+          "routeReason": "GOLDEN_STP_RULES",
+          "facts": {
+            "age": 45,
+            "sumAssured": 400000,
+            "smoker": true,
+            "bmi": 31,
+            "occupationClass": 2,
+            "country": "SG",
+            "disclosure": "none"
+          },
+          "expected": {
+            "decision": "Refer",
+            "reasonCode": "HEALTH_REVIEW",
+            "evidenceRequired": []
+          },
+          "actual": {
+            "decision": "Refer",
+            "reasonCodes": [
+              "HEALTH_REVIEW"
+            ],
+            "evidenceRequired": []
+          },
+          "pass": true,
+          "latencyMs": {
+            "routerP95": 0.0216,
+            "rulesP95": 0.453,
+            "totalP95": 0.4869,
+            "totalP50": 0.4234
+          }
+        },
+        {
+          "id": "08-high-sum",
+          "executionMode": "DETERMINISTIC",
+          "routeReason": "GOLDEN_STP_RULES",
+          "facts": {
+            "age": 32,
+            "sumAssured": 1500000,
+            "smoker": false,
+            "bmi": 23,
+            "occupationClass": 1,
+            "country": "SG",
+            "disclosure": "none"
+          },
+          "expected": {
+            "decision": "Refer",
+            "reasonCode": "HIGH_SUM_ASSURED",
+            "evidenceRequired": []
+          },
+          "actual": {
+            "decision": "Refer",
+            "reasonCodes": [
+              "HIGH_SUM_ASSURED"
+            ],
+            "evidenceRequired": []
+          },
+          "pass": true,
+          "latencyMs": {
+            "routerP95": 0.04,
+            "rulesP95": 0.8056,
+            "totalP95": 0.8542,
+            "totalP50": 0.4293
+          }
+        },
+        {
+          "id": "09-occupation",
+          "executionMode": "DETERMINISTIC",
+          "routeReason": "GOLDEN_STP_RULES",
+          "facts": {
+            "age": 38,
+            "sumAssured": 400000,
+            "smoker": false,
+            "bmi": 26,
+            "occupationClass": 4,
+            "country": "MY",
+            "disclosure": "none"
+          },
+          "expected": {
+            "decision": "Refer",
+            "reasonCode": "OCCUPATION",
+            "evidenceRequired": []
+          },
+          "actual": {
+            "decision": "Refer",
+            "reasonCodes": [
+              "OCCUPATION"
+            ],
+            "evidenceRequired": []
+          },
+          "pass": true,
+          "latencyMs": {
+            "routerP95": 0.0306,
+            "rulesP95": 0.511,
+            "totalP95": 0.552,
+            "totalP50": 0.4493
+          }
+        },
+        {
+          "id": "10-accept-with-evidence",
+          "executionMode": "DETERMINISTIC",
+          "routeReason": "GOLDEN_STP_RULES",
+          "facts": {
+            "age": 50,
+            "sumAssured": 400000,
+            "smoker": false,
+            "bmi": 27,
+            "occupationClass": 2,
+            "country": "SG",
+            "disclosure": "none"
+          },
+          "expected": {
+            "decision": "Accept",
+            "reasonCode": "STP_WITH_EVIDENCE",
+            "evidenceRequired": [
+              "GP_REPORT"
+            ]
+          },
+          "actual": {
+            "decision": "Accept",
+            "reasonCodes": [
+              "STP_WITH_EVIDENCE"
+            ],
+            "evidenceRequired": [
+              "GP_REPORT"
+            ]
+          },
+          "pass": true,
+          "latencyMs": {
+            "routerP95": 0.0239,
+            "rulesP95": 0.4521,
+            "totalP95": 0.4931,
+            "totalP50": 0.4379
+          }
+        },
+        {
+          "id": "11-age-18-inclusive",
+          "executionMode": "DETERMINISTIC",
+          "routeReason": "GOLDEN_STP_RULES",
+          "facts": {
+            "age": 18,
+            "sumAssured": 200000,
+            "smoker": false,
+            "bmi": 24,
+            "occupationClass": 1,
+            "country": "SG",
+            "disclosure": "none"
+          },
+          "expected": {
+            "decision": "Accept",
+            "reasonCode": "STP_CLEAN",
+            "evidenceRequired": []
+          },
+          "actual": {
+            "decision": "Accept",
+            "reasonCodes": [
+              "STP_CLEAN"
+            ],
+            "evidenceRequired": []
+          },
+          "pass": true,
+          "latencyMs": {
+            "routerP95": 0.0214,
+            "rulesP95": 0.4512,
+            "totalP95": 0.4821,
+            "totalP50": 0.4154
+          }
+        },
+        {
+          "id": "12-age-65-needs-evidence",
+          "executionMode": "DETERMINISTIC",
+          "routeReason": "GOLDEN_STP_RULES",
+          "facts": {
+            "age": 65,
+            "sumAssured": 200000,
+            "smoker": false,
+            "bmi": 24,
+            "occupationClass": 1,
+            "country": "SG",
+            "disclosure": "none"
+          },
+          "expected": {
+            "decision": "Accept",
+            "reasonCode": "STP_WITH_EVIDENCE",
+            "evidenceRequired": [
+              "GP_REPORT"
+            ]
+          },
+          "actual": {
+            "decision": "Accept",
+            "reasonCodes": [
+              "STP_WITH_EVIDENCE"
+            ],
+            "evidenceRequired": [
+              "GP_REPORT"
+            ]
+          },
+          "pass": true,
+          "latencyMs": {
+            "routerP95": 0.0212,
+            "rulesP95": 0.4765,
+            "totalP95": 0.5183,
+            "totalP50": 0.4169
+          }
+        },
+        {
+          "id": "13-clean-upper-bounds",
+          "executionMode": "DETERMINISTIC",
+          "routeReason": "GOLDEN_STP_RULES",
+          "facts": {
+            "age": 45,
+            "sumAssured": 250000,
+            "smoker": false,
+            "bmi": 29.9,
+            "occupationClass": 1,
+            "country": "SG",
+            "disclosure": "none"
+          },
+          "expected": {
+            "decision": "Accept",
+            "reasonCode": "STP_CLEAN",
+            "evidenceRequired": []
+          },
+          "actual": {
+            "decision": "Accept",
+            "reasonCodes": [
+              "STP_CLEAN"
+            ],
+            "evidenceRequired": []
+          },
+          "pass": true,
+          "latencyMs": {
+            "routerP95": 0.048,
+            "rulesP95": 0.6898,
+            "totalP95": 0.7835,
+            "totalP50": 0.4294
+          }
+        },
+        {
+          "id": "14-bmi-30-nonsmoker",
+          "executionMode": "DETERMINISTIC",
+          "routeReason": "GOLDEN_STP_RULES",
+          "facts": {
+            "age": 35,
+            "sumAssured": 200000,
+            "smoker": false,
+            "bmi": 30,
+            "occupationClass": 1,
+            "country": "SG",
+            "disclosure": "none"
+          },
+          "expected": {
+            "decision": "Accept",
+            "reasonCode": "STP_WITH_EVIDENCE",
+            "evidenceRequired": [
+              "GP_REPORT"
+            ]
+          },
+          "actual": {
+            "decision": "Accept",
+            "reasonCodes": [
+              "STP_WITH_EVIDENCE"
+            ],
+            "evidenceRequired": [
+              "GP_REPORT"
+            ]
+          },
+          "pass": true,
+          "latencyMs": {
+            "routerP95": 0.034,
+            "rulesP95": 0.6335,
+            "totalP95": 0.6849,
+            "totalP50": 0.4269
+          }
+        },
+        {
+          "id": "15-bmi-30-smoker",
+          "executionMode": "DETERMINISTIC",
+          "routeReason": "GOLDEN_STP_RULES",
+          "facts": {
+            "age": 45,
+            "sumAssured": 400000,
+            "smoker": true,
+            "bmi": 30,
+            "occupationClass": 2,
+            "country": "SG",
+            "disclosure": "none"
+          },
+          "expected": {
+            "decision": "Refer",
+            "reasonCode": "HEALTH_REVIEW",
+            "evidenceRequired": []
+          },
+          "actual": {
+            "decision": "Refer",
+            "reasonCodes": [
+              "HEALTH_REVIEW"
+            ],
+            "evidenceRequired": []
+          },
+          "pass": true,
+          "latencyMs": {
+            "routerP95": 0.022,
+            "rulesP95": 0.4697,
+            "totalP95": 0.5089,
+            "totalP50": 0.4175
+          }
+        },
+        {
+          "id": "16-bmi-35-smoker",
+          "executionMode": "DETERMINISTIC",
+          "routeReason": "GOLDEN_STP_RULES",
+          "facts": {
+            "age": 45,
+            "sumAssured": 400000,
+            "smoker": true,
+            "bmi": 35,
+            "occupationClass": 2,
+            "country": "SG",
+            "disclosure": "none"
+          },
+          "expected": {
+            "decision": "Decline",
+            "reasonCode": "HEALTH_DECLINE",
+            "evidenceRequired": []
+          },
+          "actual": {
+            "decision": "Decline",
+            "reasonCodes": [
+              "HEALTH_DECLINE"
+            ],
+            "evidenceRequired": []
+          },
+          "pass": true,
+          "latencyMs": {
+            "routerP95": 0.0205,
+            "rulesP95": 0.4623,
+            "totalP95": 0.4922,
+            "totalP50": 0.4076
+          }
+        },
+        {
+          "id": "17-bmi-34-9-smoker",
+          "executionMode": "DETERMINISTIC",
+          "routeReason": "GOLDEN_STP_RULES",
+          "facts": {
+            "age": 45,
+            "sumAssured": 400000,
+            "smoker": true,
+            "bmi": 34.9,
+            "occupationClass": 2,
+            "country": "SG",
+            "disclosure": "none"
+          },
+          "expected": {
+            "decision": "Refer",
+            "reasonCode": "HEALTH_REVIEW",
+            "evidenceRequired": []
+          },
+          "actual": {
+            "decision": "Refer",
+            "reasonCodes": [
+              "HEALTH_REVIEW"
+            ],
+            "evidenceRequired": []
+          },
+          "pass": true,
+          "latencyMs": {
+            "routerP95": 0.0374,
+            "rulesP95": 0.6908,
+            "totalP95": 0.7484,
+            "totalP50": 0.4296
+          }
+        },
+        {
+          "id": "18-sum-1000000-exact",
+          "executionMode": "DETERMINISTIC",
+          "routeReason": "GOLDEN_STP_RULES",
+          "facts": {
+            "age": 35,
+            "sumAssured": 1000000,
+            "smoker": false,
+            "bmi": 24,
+            "occupationClass": 1,
+            "country": "SG",
+            "disclosure": "none"
+          },
+          "expected": {
+            "decision": "Accept",
+            "reasonCode": "STP_WITH_EVIDENCE",
+            "evidenceRequired": [
+              "GP_REPORT"
+            ]
+          },
+          "actual": {
+            "decision": "Accept",
+            "reasonCodes": [
+              "STP_WITH_EVIDENCE"
+            ],
+            "evidenceRequired": [
+              "GP_REPORT"
+            ]
+          },
+          "pass": true,
+          "latencyMs": {
+            "routerP95": 0.0403,
+            "rulesP95": 0.6573,
+            "totalP95": 0.7143,
+            "totalP50": 0.4356
+          }
+        },
+        {
+          "id": "19-sum-1000001",
+          "executionMode": "DETERMINISTIC",
+          "routeReason": "GOLDEN_STP_RULES",
+          "facts": {
+            "age": 35,
+            "sumAssured": 1000001,
+            "smoker": false,
+            "bmi": 24,
+            "occupationClass": 1,
+            "country": "SG",
+            "disclosure": "none"
+          },
+          "expected": {
+            "decision": "Refer",
+            "reasonCode": "HIGH_SUM_ASSURED",
+            "evidenceRequired": []
+          },
+          "actual": {
+            "decision": "Refer",
+            "reasonCodes": [
+              "HIGH_SUM_ASSURED"
+            ],
+            "evidenceRequired": []
+          },
+          "pass": true,
+          "latencyMs": {
+            "routerP95": 0.0519,
+            "rulesP95": 0.9181,
+            "totalP95": 1.031,
+            "totalP50": 0.4399
+          }
+        },
+        {
+          "id": "20-occupation-at-250000",
+          "executionMode": "DETERMINISTIC",
+          "routeReason": "GOLDEN_STP_RULES",
+          "facts": {
+            "age": 35,
+            "sumAssured": 250000,
+            "smoker": false,
+            "bmi": 24,
+            "occupationClass": 4,
+            "country": "SG",
+            "disclosure": "none"
+          },
+          "expected": {
+            "decision": "Accept",
+            "reasonCode": "STP_CLEAN",
+            "evidenceRequired": []
+          },
+          "actual": {
+            "decision": "Accept",
+            "reasonCodes": [
+              "STP_CLEAN"
+            ],
+            "evidenceRequired": []
+          },
+          "pass": true,
+          "latencyMs": {
+            "routerP95": 0.0484,
+            "rulesP95": 0.5807,
+            "totalP95": 0.6375,
+            "totalP50": 0.4308
+          }
+        }
+      ],
+      "summary": {
+        "passRate": 1.0,
+        "passed": 20,
+        "total": 20,
+        "totalP95MaxMs": 1.031,
+        "rulesP95MaxMs": 0.9236
+      }
+    },
+    {
+      "name": "agentic_architecture_journeys",
+      "description": "Router plus path: deterministic rules, simulated APIM, or agent with optional rules follow-up.",
+      "simulatedLatencyMs": {
+        "APIM_DIRECT": 45.0,
+        "AGENTIC": 120.0,
+        "AGENTIC_RULES_FOLLOWUP": 25.0
+      },
+      "cases": [
+        {
+          "id": "jy-01-uw-stp-clean",
+          "notes": null,
+          "context": {
+            "domain": "underwriting",
+            "intent": "underwrite_decision",
+            "regulatedDecision": true,
+            "dataCompleteness": "complete",
+            "channel": "agent_portal"
+          },
+          "executionMode": "DETERMINISTIC",
+          "routeReason": "GOLDEN_STP_RULES",
+          "apimOperation": "",
+          "outcome": {
+            "decision": "Accept",
+            "reasonCodes": [
+              "STP_CLEAN"
+            ]
+          },
+          "pass": true,
+          "latencyMs": {
+            "pathMeasuredP95": 0.4036,
+            "pathSimulatedMs": 0.0,
+            "totalMeasuredP95": 1.2168,
+            "totalProjectedP95": 1.2168,
+            "wallClockP95": 1.2343,
+            "routerP95": 0.0145
+          },
+          "lastPerformance": {
+            "routerMs": 0.0236,
+            "pathMeasuredMs": 0.4036,
+            "pathSimulatedMs": 0.0,
+            "totalMeasuredMs": 0.4272,
+            "totalProjectedMs": 0.4272
+          }
+        },
+        {
+          "id": "jy-02-uw-refer-rules",
+          "notes": null,
+          "context": {
+            "domain": "underwriting",
+            "intent": "underwrite_decision",
+            "regulatedDecision": true,
+            "dataCompleteness": "complete",
+            "channel": "agent_portal"
+          },
+          "executionMode": "DETERMINISTIC",
+          "routeReason": "GOLDEN_STP_RULES",
+          "apimOperation": "",
+          "outcome": {
+            "decision": "Refer",
+            "reasonCodes": [
+              "HEALTH_REVIEW"
+            ]
+          },
+          "pass": true,
+          "latencyMs": {
+            "pathMeasuredP95": 0.373,
+            "pathSimulatedMs": 0.0,
+            "totalMeasuredP95": 0.8694,
+            "totalProjectedP95": 0.8694,
+            "wallClockP95": 0.8918,
+            "routerP95": 0.011
+          },
+          "lastPerformance": {
+            "routerMs": 0.0176,
+            "pathMeasuredMs": 0.373,
+            "pathSimulatedMs": 0.0,
+            "totalMeasuredMs": 0.3906,
+            "totalProjectedMs": 0.3906
+          }
+        },
+        {
+          "id": "jy-03-uw-partial-agent-then-rules",
+          "notes": "Agent path simulates gather step then invokes the same underwriting rules.",
+          "context": {
+            "domain": "underwriting",
+            "intent": "underwrite_decision",
+            "regulatedDecision": true,
+            "dataCompleteness": "partial",
+            "channel": "web"
+          },
+          "executionMode": "AGENTIC",
+          "routeReason": "GOLDEN_GATHER_THEN_RULES",
+          "apimOperation": "",
+          "outcome": {
+            "decision": "Accept",
+            "reasonCodes": [
+              "STP_CLEAN"
+            ]
+          },
+          "pass": true,
+          "latencyMs": {
+            "pathMeasuredP95": 0.4581,
+            "pathSimulatedMs": 145.0,
+            "totalMeasuredP95": 0.9697,
+            "totalProjectedP95": 145.9697,
+            "wallClockP95": 0.9986,
+            "routerP95": 0.0132
+          },
+          "lastPerformance": {
+            "routerMs": 0.023,
+            "pathMeasuredMs": 0.4581,
+            "pathSimulatedMs": 145.0,
+            "totalMeasuredMs": 0.4811,
+            "totalProjectedMs": 145.4811
+          }
+        },
+        {
+          "id": "jy-04-policy-status-apim",
+          "notes": null,
+          "context": {
+            "domain": "servicing",
+            "intent": "policy_status",
+            "regulatedDecision": false,
+            "dataCompleteness": "complete",
+            "channel": "web",
+            "policyNumber": "PL-908877"
+          },
+          "executionMode": "APIM_DIRECT",
+          "routeReason": "GOLDEN_READ_API",
+          "apimOperation": "policy-servicing-v1",
+          "outcome": {
+            "decision": "OK",
+            "reasonCodes": [
+              "APIM_POLICY_STATUS"
+            ]
+          },
+          "pass": true,
+          "latencyMs": {
+            "pathMeasuredP95": 0.0,
+            "pathSimulatedMs": 45.0,
+            "totalMeasuredP95": 0.0083,
+            "totalProjectedP95": 45.0083,
+            "wallClockP95": 0.0122,
+            "routerP95": 0.0126
+          },
+          "lastPerformance": {
+            "routerMs": 0.0079,
+            "pathMeasuredMs": 0.0,
+            "pathSimulatedMs": 45.0,
+            "totalMeasuredMs": 0.0079,
+            "totalProjectedMs": 45.0079
+          }
+        },
+        {
+          "id": "jy-05-partner-quote-apim",
+          "notes": null,
+          "context": {
+            "domain": "quote",
+            "intent": "new_business_quote",
+            "regulatedDecision": false,
+            "dataCompleteness": "complete",
+            "channel": "api_partner",
+            "productCode": "TERM-20"
+          },
+          "executionMode": "APIM_DIRECT",
+          "routeReason": "GOLDEN_PARTNER_QUOTE",
+          "apimOperation": "product-pricing-v2",
+          "outcome": {
+            "decision": "OK",
+            "reasonCodes": [
+              "APIM_QUOTE"
+            ]
+          },
+          "pass": true,
+          "latencyMs": {
+            "pathMeasuredP95": 0.0,
+            "pathSimulatedMs": 45.0,
+            "totalMeasuredP95": 0.0148,
+            "totalProjectedP95": 45.0148,
+            "wallClockP95": 0.02,
+            "routerP95": 0.0094
+          },
+          "lastPerformance": {
+            "routerMs": 0.0095,
+            "pathMeasuredMs": 0.0,
+            "pathSimulatedMs": 45.0,
+            "totalMeasuredMs": 0.0095,
+            "totalProjectedMs": 45.0095
+          }
+        }
+      ],
+      "summary": {
+        "passRate": 1.0,
+        "passed": 5,
+        "total": 5,
+        "byExecutionMode": {
+          "DETERMINISTIC": {
+            "cases": 2,
+            "projectedP95MaxMs": 1.22
+          },
+          "AGENTIC": {
+            "cases": 1,
+            "projectedP95MaxMs": 145.97
+          },
+          "APIM_DIRECT": {
+            "cases": 2,
+            "projectedP95MaxMs": 45.01
+          }
+        }
+      }
+    }
+  ]
+}

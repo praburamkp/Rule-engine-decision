@@ -1,0 +1,85 @@
+# Golden rules: choose execution path before any LLM or downstream API.
+# AGENTIC = orchestrator agent (gather context, explain, then tools).
+# DETERMINISTIC = versioned rules engine only (regulated STP).
+# APIM_DIRECT = straight-through REST via API Management (read/model APIs).
+ruleset: execution-router
+version: "1.0.0"
+hitPolicy: first
+rules:
+  - id: apim-read-only-servicing
+    when:
+      domain: {eq: servicing}
+      intent: {notIn: [complaint_escalation, coverage_dispute]}
+      regulatedDecision: {eq: false}
+      dataCompleteness: {eq: complete}
+    then:
+      executionMode: APIM_DIRECT
+      reasonCode: GOLDEN_READ_API
+      apimOperation: policy-servicing-v1
+
+  - id: apim-partner-quote
+    when:
+      domain: {eq: quote}
+      channel: {eq: api_partner}
+      dataCompleteness: {eq: complete}
+      regulatedDecision: {eq: false}
+    then:
+      executionMode: APIM_DIRECT
+      reasonCode: GOLDEN_PARTNER_QUOTE
+      apimOperation: product-pricing-v2
+
+  - id: deterministic-regulated-complete
+    when:
+      regulatedDecision: {eq: true}
+      dataCompleteness: {eq: complete}
+      domain: {eq: underwriting}
+    then:
+      executionMode: DETERMINISTIC
+      reasonCode: GOLDEN_STP_RULES
+      apimOperation: ""
+
+  - id: deterministic-claims-stp
+    when:
+      domain: {eq: claims}
+      regulatedDecision: {eq: true}
+      dataCompleteness: {eq: complete}
+      claimAmount: {lte: 5000}
+      fraudSignal: {eq: false}
+    then:
+      executionMode: DETERMINISTIC
+      reasonCode: GOLDEN_CLAIMS_STP
+      apimOperation: ""
+
+  - id: agentic-regulated-incomplete
+    when:
+      regulatedDecision: {eq: true}
+      dataCompleteness: {eq: partial}
+    then:
+      executionMode: AGENTIC
+      reasonCode: GOLDEN_GATHER_THEN_RULES
+      apimOperation: ""
+
+  - id: agentic-claims-investigation
+    when:
+      domain: {eq: claims}
+      fraudSignal: {eq: true}
+    then:
+      executionMode: AGENTIC
+      reasonCode: GOLDEN_FRAUD_AGENT
+      apimOperation: ""
+
+  - id: agentic-complex-servicing
+    when:
+      domain: {eq: servicing}
+      intent: {eq: complaint_escalation}
+    then:
+      executionMode: AGENTIC
+      reasonCode: GOLDEN_HUMAN_COMPLEX
+      apimOperation: ""
+
+  - id: agentic-default
+    when: {}
+    then:
+      executionMode: AGENTIC
+      reasonCode: GOLDEN_DEFAULT_AGENT
+      apimOperation: ""

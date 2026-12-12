@@ -1,0 +1,240 @@
+{
+  "x-ruleset": "uw-term-life",
+  "x-version": "1.3.0",
+  "nodes": [
+    {
+      "id": "input",
+      "type": "inputNode",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "name": "Request"
+    },
+    {
+      "id": "underwrite",
+      "type": "decisionTableNode",
+      "position": {
+        "x": 280,
+        "y": 0
+      },
+      "name": "Term life underwriting",
+      "content": {
+        "hitPolicy": "first",
+        "passThrough": false,
+        "inputField": null,
+        "outputPath": null,
+        "executionMode": "single",
+        "inputs": [
+          {
+            "id": "age",
+            "name": "Age",
+            "field": "age"
+          },
+          {
+            "id": "smoker",
+            "name": "Smoker",
+            "field": "smoker"
+          },
+          {
+            "id": "bmi",
+            "name": "BMI",
+            "field": "bmi"
+          },
+          {
+            "id": "country",
+            "name": "Country",
+            "field": "country"
+          },
+          {
+            "id": "sumAssured",
+            "name": "Sum assured",
+            "field": "sumAssured"
+          },
+          {
+            "id": "occupationClass",
+            "name": "Occupation class",
+            "field": "occupationClass"
+          },
+          {
+            "id": "disclosure",
+            "name": "Disclosure",
+            "field": "disclosure"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "decision",
+            "name": "Decision",
+            "field": "decision"
+          },
+          {
+            "id": "reasonCode",
+            "name": "Reason code",
+            "field": "reasonCode"
+          },
+          {
+            "id": "evidence",
+            "name": "Evidence",
+            "field": "evidence"
+          }
+        ],
+        "rules": [
+          {
+            "_id": "age-under-18",
+            "age": "< 18",
+            "smoker": "",
+            "bmi": "",
+            "country": "",
+            "sumAssured": "",
+            "occupationClass": "",
+            "disclosure": "",
+            "decision": "\"Decline\"",
+            "reasonCode": "\"AGE_OUT_OF_RANGE\"",
+            "evidence": "\"\""
+          },
+          {
+            "_id": "age-over-65",
+            "age": "> 65",
+            "smoker": "",
+            "bmi": "",
+            "country": "",
+            "sumAssured": "",
+            "occupationClass": "",
+            "disclosure": "",
+            "decision": "\"Decline\"",
+            "reasonCode": "\"AGE_OUT_OF_RANGE\"",
+            "evidence": "\"\""
+          },
+          {
+            "_id": "jurisdiction",
+            "age": "",
+            "smoker": "",
+            "bmi": "",
+            "country": "not in [\"SG\", \"MY\"]",
+            "sumAssured": "",
+            "occupationClass": "",
+            "disclosure": "",
+            "decision": "\"Refer\"",
+            "reasonCode": "\"JURISDICTION\"",
+            "evidence": "\"\""
+          },
+          {
+            "_id": "medical-disclosure",
+            "age": "",
+            "smoker": "",
+            "bmi": "",
+            "country": "",
+            "sumAssured": "",
+            "occupationClass": "",
+            "disclosure": "== \"material\"",
+            "decision": "\"Refer\"",
+            "reasonCode": "\"MEDICAL_DISCLOSURE\"",
+            "evidence": "\"\""
+          },
+          {
+            "_id": "health-decline",
+            "age": "",
+            "smoker": "true",
+            "bmi": ">= 35",
+            "country": "",
+            "sumAssured": "",
+            "occupationClass": "",
+            "disclosure": "",
+            "decision": "\"Decline\"",
+            "reasonCode": "\"HEALTH_DECLINE\"",
+            "evidence": "\"\""
+          },
+          {
+            "_id": "health-review",
+            "age": "",
+            "smoker": "true",
+            "bmi": ">= 30",
+            "country": "",
+            "sumAssured": "",
+            "occupationClass": "",
+            "disclosure": "",
+            "decision": "\"Refer\"",
+            "reasonCode": "\"HEALTH_REVIEW\"",
+            "evidence": "\"\""
+          },
+          {
+            "_id": "high-sum",
+            "age": "",
+            "smoker": "",
+            "bmi": "",
+            "country": "",
+            "sumAssured": "> 1000000",
+            "occupationClass": "",
+            "disclosure": "",
+            "decision": "\"Refer\"",
+            "reasonCode": "\"HIGH_SUM_ASSURED\"",
+            "evidence": "\"\""
+          },
+          {
+            "_id": "occupation",
+            "age": "",
+            "smoker": "",
+            "bmi": "",
+            "country": "",
+            "sumAssured": "> 250000",
+            "occupationClass": "== 4",
+            "disclosure": "",
+            "decision": "\"Refer\"",
+            "reasonCode": "\"OCCUPATION\"",
+            "evidence": "\"\""
+          },
+          {
+            "_id": "stp-clean",
+            "age": "[18..45]",
+            "smoker": "false",
+            "bmi": "< 30",
+            "country": "",
+            "sumAssured": "<= 250000",
+            "occupationClass": "",
+            "disclosure": "",
+            "decision": "\"Accept\"",
+            "reasonCode": "\"STP_CLEAN\"",
+            "evidence": "\"\""
+          },
+          {
+            "_id": "stp-with-evidence",
+            "age": "",
+            "smoker": "",
+            "bmi": "",
+            "country": "",
+            "sumAssured": "",
+            "occupationClass": "",
+            "disclosure": "",
+            "decision": "\"Accept\"",
+            "reasonCode": "\"STP_WITH_EVIDENCE\"",
+            "evidence": "\"GP_REPORT\""
+          }
+        ]
+      }
+    },
+    {
+      "id": "output",
+      "type": "outputNode",
+      "position": {
+        "x": 620,
+        "y": 0
+      },
+      "name": "Response"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "sourceId": "input",
+      "targetId": "underwrite",
+      "type": "edge"
+    },
+    {
+      "id": "e2",
+      "sourceId": "underwrite",
+      "targetId": "output",
+      "type": "edge"
+    }
+  ]
+}
