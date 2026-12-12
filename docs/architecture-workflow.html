@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RuleEngine call flow</title>
+  <style>
+    :root {
+      --ink: #1c1917;
+      --muted: #57534e;
+      --line: #e7e5e4;
+      --paper: #fafaf9;
+      --card: #ffffff;
+      --accent: #9f1239;
+      --accent-soft: #fff1f2;
+      --ok: #166534;
+      --ok-soft: #f0fdf4;
+      --warn: #92400e;
+      --warn-soft: #fffbeb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      line-height: 1.5;
+    }
+    main { max-width: 980px; margin: 0 auto; padding: 40px 24px 80px; }
+    h1 { font-size: 32px; line-height: 1.2; margin: 0 0 8px; }
+    h2 { font-size: 22px; margin: 40px 0 12px; }
+    h3 { font-size: 16px; margin: 0 0 8px; }
+    p { margin: 0 0 12px; }
+    .lede { font-size: 18px; color: var(--muted); max-width: 42rem; }
+    .flow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin: 20px 0 8px;
+    }
+    .node {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+      min-width: 140px;
+    }
+    .node strong { display: block; font-size: 14px; }
+    .node span { display: block; color: var(--muted); font-size: 12px; }
+    .node.hot { border-color: #fecdd3; background: var(--accent-soft); }
+    .arrow { color: var(--muted); font-size: 18px; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .card.hot { background: var(--accent-soft); border-color: #fecdd3; }
+    .tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 650;
+      letter-spacing: 0.02em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--line);
+      margin-bottom: 8px;
+    }
+    .tag.rules { background: var(--accent-soft); color: var(--accent); }
+    .tag.api { background: #eff6ff; color: #1e3a8a; }
+    .tag.agent { background: var(--warn-soft); color: var(--warn); }
+    ol.calls { margin: 0; padding-left: 1.2rem; }
+    ol.calls li { margin: 0 0 8px; }
+    code, .mono { font-family: Consolas, "Cascadia Mono", monospace; font-size: 0.92em; }
+    table { width: 100%; border-collapse: collapse; background: var(--card); font-size: 14px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-size: 12px; color: var(--muted); font-weight: 650; }
+    .note {
+      background: var(--ok-soft);
+      border: 1px solid #bbf7d0;
+      color: var(--ok);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin: 16px 0;
+    }
+    .warn {
+      background: var(--warn-soft);
+      border: 1px solid #fde68a;
+      color: var(--warn);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin: 16px 0;
+    }
+    .caption { color: var(--muted); font-size: 13px; }
+    @media (max-width: 800px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    @media print {
+      body { background: white; }
+      main { padding: 0; }
+      h2 { break-after: avoid; }
+      .card, .node, table { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <h1>How a request is called</h1>
+  <p class="lede">Python receives the request, the golden router picks one path, and only that path runs. The answer-key JSON files are used by the test commands. They are not called during a request.</p>
+
+  <h2>Flowchart</h2>
+  <p class="caption">Same diagram as <code>docs/flowchart.svg</code>. Open that file on its own to present it full screen.</p>
+  <img src="flowchart.svg" alt="Flowchart from handle_request through the golden router to APIM, ZEN underwriting, or the agent stub." style="width:100%; height:auto; background:#fafaf9; border:1px solid var(--line); border-radius:8px;" />
+
+  <h2>1. The function each step calls</h2>
+  <ol class="calls">
+    <li><code>handle_request(context, facts)</code> in <code>poc/gateway.py</code> is the front door.</li>
+    <li>It calls <code>load_execution_router()</code> in <code>poc/engines.py</code>, which reads <code>rules/execution_router.yaml</code> into <code>YamlRoutingRules</code>.</li>
+    <li><code>router.evaluate(context)</code> walks the YAML rules from top to bottom and stops at the first match. The match sets <code>executionMode</code>, <code>reasonCode</code>, and <code>apimOperation</code>.</li>
+    <li>The mode decides the next call. The other two paths are not called.</li>
+  </ol>
+
+  <div class="grid">
+    <article class="card hot">
+      <div class="tag rules">DETERMINISTIC</div>
+      <h3>Rules service</h3>
+      <p><code>underwrite_term_life(facts)</code> in <code>poc/tool.py</code>.</p>
+      <p>That calls <code>load_zen_release_gate()</code>, which reads <code>rules/uw_term_life.jdm.json</code> and <code>rules/releases/zen.json</code>.</p>
+      <p>The gate checks the file hash, version <code>1.3.0</code>, ruleset, and approver <code>uw.lead</code>. A mismatch raises <code>ApprovalError</code> and ZEN does not run.</p>
+      <p>On a match, <code>zen.ZenEngine</code> evaluates the decision table and returns Accept, Decline, or Refer, plus a reason code.</p>
+    </article>
+    <article class="card">
+      <div class="tag api">APIM_DIRECT</div>
+      <h3>API stub</h3>
+      <p><code>_stub_apim(operation, context)</code> in <code>poc/gateway.py</code>.</p>
+      <p><code>policy-servicing-v1</code> returns policy status. <code>product-pricing-v2</code> returns a sample premium.</p>
+      <p>No HTTP call is made. The report adds a fixed <strong>45 ms</strong> so the path can be compared with the others.</p>
+    </article>
+    <article class="card">
+      <div class="tag agent">AGENTIC</div>
+      <h3>Agent stub</h3>
+      <p>The gateway adds a fixed <strong>120 ms</strong>. There is no live LLM in this POC.</p>
+      <p>If the case is regulated underwriting and applicant facts are already present, it then calls the same <code>underwrite_term_life</code> tool and adds <strong>25 ms</strong>.</p>
+      <p>Otherwise it returns <code>PENDING</code> and <code>agentPlan: orchestrate_tools_and_explain</code>.</p>
+    </article>
+  </div>
+
+  <div class="note">The router stays YAML. The underwriting table stays JDM on ZEN. YAML engines in the bake-off score are a comparison. <code>handle_request</code> does not call them.</div>
+
+  <h2>2. Router order</h2>
+  <p>First match wins. Later rules are not evaluated.</p>
+  <table>
+    <thead>
+      <tr><th>Order</th><th>Rule id</th><th>Mode</th><th>Reason</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td><code>apim-read-only-servicing</code></td><td>APIM_DIRECT</td><td>GOLDEN_READ_API</td></tr>
+      <tr><td>2</td><td><code>apim-partner-quote</code></td><td>APIM_DIRECT</td><td>GOLDEN_PARTNER_QUOTE</td></tr>
+      <tr><td>3</td><td><code>deterministic-regulated-complete</code></td><td>DETERMINISTIC</td><td>GOLDEN_STP_RULES</td></tr>
+      <tr><td>4</td><td><code>deterministic-claims-stp</code></td><td>DETERMINISTIC</td><td>GOLDEN_CLAIMS_STP</td></tr>
+      <tr><td>5</td><td><code>agentic-regulated-incomplete</code></td><td>AGENTIC</td><td>GOLDEN_GATHER_THEN_RULES</td></tr>
+      <tr><td>6</td><td><code>agentic-claims-investigation</code></td><td>AGENTIC</td><td>GOLDEN_FRAUD_AGENT</td></tr>
+      <tr><td>7</td><td><code>agentic-complex-servicing</code></td><td>AGENTIC</td><td>GOLDEN_HUMAN_COMPLEX</td></tr>
+      <tr><td>8</td><td><code>agentic-default</code></td><td>AGENTIC</td><td>GOLDEN_DEFAULT_AGENT</td></tr>
+    </tbody>
+  </table>
+  <p class="caption">Source: <code>rules/execution_router.yaml</code>. The last rule matches anything still unmatched.</p>
+
+  <h2>3. Three requests, end to end</h2>
+
+  <h3>Complete underwriting — journey <code>jy-01-uw-stp-clean</code></h3>
+  <ol class="calls">
+    <li>Context: domain <code>underwriting</code>, regulated, data <code>complete</code>. Facts: age 35, Singapore, BMI 24, sum assured 200,000.</li>
+    <li>Router hits rule 3 and returns <code>DETERMINISTIC</code> / <code>GOLDEN_STP_RULES</code>.</li>
+    <li><code>underwrite_term_life</code> passes the release gate and ZEN returns <code>Accept</code> / <code>STP_CLEAN</code>.</li>
+    <li>Timings are measured. Nothing is simulated on this path.</li>
+  </ol>
+
+  <h3>Partial underwriting — journey <code>jy-03-uw-partial-agent-then-rules</code></h3>
+  <ol class="calls">
+    <li>Same applicant facts, but <code>dataCompleteness</code> is <code>partial</code>.</li>
+    <li>Router hits rule 5 and returns <code>AGENTIC</code> / <code>GOLDEN_GATHER_THEN_RULES</code>.</li>
+    <li>The agent itself is a timer of 120 ms. Because facts are present and the decision is regulated underwriting, the stub then calls <code>underwrite_term_life</code>.</li>
+    <li>ZEN still returns <code>Accept</code> / <code>STP_CLEAN</code>. The report adds another 25 ms for the follow-up. Projected time is about 146 ms.</li>
+  </ol>
+
+  <h3>Policy status — journey <code>jy-04-policy-status-apim</code></h3>
+  <ol class="calls">
+    <li>Context: domain <code>servicing</code>, intent <code>policy_status</code>, not regulated, data complete. Policy <code>PL-908877</code>.</li>
+    <li>Router hits rule 1 and returns <code>APIM_DIRECT</code> / <code>GOLDEN_READ_API</code> / <code>policy-servicing-v1</code>.</li>
+    <li><code>_stub_apim</code> returns <code>OK</code> / <code>APIM_POLICY_STATUS</code> and status <code>IN_FORCE</code>.</li>
+    <li>ZEN is not called. The report adds 45 ms.</li>
+  </ol>
+
+  <h2>4. What the answer-key files do</h2>
+  <p>The folder <code>oracle/</code> holds expected answers. Python tests compare a real function result with those answers. A request never opens these files.</p>
+  <table>
+    <thead>
+      <tr><th>File</th><th>Read by</th><th>Function under test</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>oracle/routing_cases.json</code><br>8 cases</td>
+        <td><code>suite_routing</code></td>
+        <td><code>router.evaluate(context)</code></td>
+      </tr>
+      <tr>
+        <td><code>oracle/cases.json</code><br>20 cases</td>
+        <td><code>run</code> and <code>suite_underwriting</code></td>
+        <td><code>engine.evaluate(facts)</code> and <code>handle_request</code> on the deterministic path</td>
+      </tr>
+      <tr>
+        <td><code>oracle/journey_cases.json</code><br>5 cases</td>
+        <td><code>suite_journeys</code></td>
+        <td><code>handle_request(context, facts)</code></td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="caption">A case passes when the decision, reason code, and evidence list match the expected block, and the ruleset version is <code>1.3.0</code>.</p>
+
+  <h2>5. What each command calls</h2>
+  <table>
+    <thead>
+      <tr><th>Command</th><th>Starts at</th><th>Then calls</th><th>Writes</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>python -m poc --approve</code></td>
+        <td><code>poc/__main__.py</code></td>
+        <td><code>write_releases()</code> hashes the YAML and JDM files and records approver <code>uw.lead</code></td>
+        <td><code>rules/releases/yaml.json</code><br><code>rules/releases/zen.json</code></td>
+      </tr>
+      <tr>
+        <td><code>python -m poc</code></td>
+        <td><code>poc/evaluate.py</code> <code>main</code></td>
+        <td>
+          <code>run()</code> builds four engines (YAML, YAML + gate, ZEN, ZEN + gate), scores them on the 20 underwriting cases, then calls <code>underwrite_term_life</code> once for sample case 07.
+          It then calls <code>write_performance_artifacts()</code>.
+        </td>
+        <td><code>evaluation/report.json</code> and the three performance reports</td>
+      </tr>
+      <tr>
+        <td><code>python -m poc --performance</code></td>
+        <td><code>poc/performance_report.py</code></td>
+        <td>
+          <code>suite_routing</code>, then <code>suite_underwriting</code> (router + ZEN gate through <code>handle_request</code>), then <code>suite_journeys</code>.
+          Each case is warmed up 10 times and timed 50 times.
+        </td>
+        <td><code>evaluation/performance_report.md</code><br><code>.html</code> and <code>.json</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>6. Measured, simulated, and not called</h2>
+  <table>
+    <thead>
+      <tr><th>Piece</th><th>In this POC</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Router and ZEN underwriting</td><td>Real Python calls. Time is measured.</td></tr>
+      <tr><td>Release gate</td><td>Real check on every <code>underwrite_term_life</code> call. The performance suite builds the gate once and reuses <code>evaluate</code>.</td></tr>
+      <tr><td>APIM and the agent</td><td>Stubs. Latency numbers are added so the report can show those paths. No network and no model.</td></tr>
+      <tr><td>YAML rules service</td><td>Called only inside the bake-off score in <code>evaluate.run</code>. Not on the request path.</td></tr>
+      <tr><td><code>rules/uw_term_life.drl</code> (Drools)</td><td>Authored. Never executed. No JDK is required for the Python path above.</td></tr>
+      <tr><td>GoRules BRMS editor</td><td>Not installed. The JDM file is what an editor would open later.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="warn">Thresholds in the term-life table are bake-off samples. They are not a production underwriting manual.</div>
+  <p class="caption">Open <code>evaluation/performance_report.html</code> for the pass/fail row of every case. This page is the call sequence behind those rows.</p>
+</main>
+</body>
+</html>

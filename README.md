@@ -33,3 +33,5 @@ python -m poc --performance
 - `python -m poc --performance` — only `evaluation/performance_report.md`, `.html`, `.json` (per-case latency tables)
 
 Open **`evaluation/performance_report.html`** in a browser to review every test case, pass/fail, and p50/p95 timings.
+
+Open **`docs/architecture-workflow.html`** for the call sequence: which Python function runs, which rule file it reads, and which path is a stub. The flowchart is **`docs/flowchart.svg`**.

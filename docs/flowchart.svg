@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 980" role="img" aria-labelledby="title desc">
+  <title id="title">Request call flow</title>
+  <desc id="desc">handle_request loads the golden router. The first matching rule calls APIM, ZEN underwriting, or the agent stub.</desc>
+  <style>
+    .title { font: 700 26px "Segoe UI", system-ui, sans-serif; fill: #1c1917; }
+    .sub { font: 400 14px "Segoe UI", system-ui, sans-serif; fill: #57534e; }
+    .h { font: 700 14px "Segoe UI", system-ui, sans-serif; fill: #1c1917; }
+    .b { font: 400 12px "Segoe UI", system-ui, sans-serif; fill: #44403c; }
+    .s { font: 400 12px "Segoe UI", system-ui, sans-serif; fill: #57534e; }
+    .box { fill: #ffffff; stroke: #e7e5e4; stroke-width: 1.5; }
+    .hot { fill: #fff1f2; stroke: #fda4af; }
+    .api { fill: #eff6ff; stroke: #93c5fd; }
+    .agent { fill: #fffbeb; stroke: #fcd34d; }
+    .end { fill: #f0fdf4; stroke: #86efac; }
+    .stop { fill: #fef2f2; stroke: #fca5a5; }
+    .line { stroke: #a8a29e; stroke-width: 1.5; fill: none; }
+  </style>
+  <rect width="1440" height="980" fill="#fafaf9"/>
+  <text class="title" x="32" y="40">Request call flow</text>
+  <text class="sub" x="32" y="64">handle_request in poc/gateway.py loads the router, then calls one path.</text>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 8 5 L 0 8.8 z" fill="#a8a29e"/>
+    </marker>
+  </defs>
+
+  <rect class="box" x="530" y="84" width="380" height="52" rx="8"/>
+  <text class="h" x="720" y="106" text-anchor="middle">Request</text>
+  <text class="s" x="720" y="124" text-anchor="middle">context, plus applicant facts when present</text>
+
+  <line class="line" x1="720" y1="136" x2="720" y2="158" marker-end="url(#arrow)"/>
+
+  <rect class="hot" x="500" y="162" width="440" height="56" rx="8"/>
+  <text class="h" x="720" y="184" text-anchor="middle">handle_request(context, facts)</text>
+  <text class="s" x="720" y="204" text-anchor="middle">poc/gateway.py</text>
+
+  <line class="line" x1="720" y1="218" x2="720" y2="240" marker-end="url(#arrow)"/>
+
+  <polygon class="hot" points="720,244 900,296 720,348 540,296"/>
+  <text class="h" x="720" y="292" text-anchor="middle">First matching rule</text>
+  <text class="s" x="720" y="310" text-anchor="middle">rules/execution_router.yaml</text>
+
+  <line class="line" x1="720" y1="348" x2="720" y2="372"/>
+  <line class="line" x1="244" y1="372" x2="1196" y2="372"/>
+  <line class="line" x1="244" y1="372" x2="244" y2="400" marker-end="url(#arrow)"/>
+  <line class="line" x1="720" y1="372" x2="720" y2="400" marker-end="url(#arrow)"/>
+  <line class="line" x1="1196" y1="372" x2="1196" y2="400" marker-end="url(#arrow)"/>
+
+  <!-- APIM -->
+  <rect class="api" x="32" y="408" width="424" height="58" rx="8"/>
+  <text class="h" x="244" y="430" text-anchor="middle">APIM_DIRECT · rules 1–2</text>
+  <text class="s" x="244" y="450" text-anchor="middle">_stub_apim(operation, context)</text>
+
+  <line class="line" x1="244" y1="466" x2="244" y2="488" marker-end="url(#arrow)"/>
+  <polygon class="api" points="244,492 360,548 244,604 128,548"/>
+  <text class="h" x="244" y="544" text-anchor="middle">Which operation?</text>
+
+  <line class="line" x1="244" y1="604" x2="244" y2="618"/>
+  <line class="line" x1="244" y1="618" x2="56" y2="618"/>
+  <line class="line" x1="56" y1="618" x2="56" y2="788"/>
+  <line class="line" x1="56" y1="652" x2="88" y2="652" marker-end="url(#arrow)"/>
+  <line class="line" x1="56" y1="720" x2="88" y2="720" marker-end="url(#arrow)"/>
+  <line class="line" x1="56" y1="788" x2="88" y2="788" marker-end="url(#arrow)"/>
+
+  <rect class="end" x="92" y="628" width="364" height="48" rx="8"/>
+  <text class="h" x="274" y="648" text-anchor="middle">policy-servicing-v1</text>
+  <text class="s" x="274" y="666" text-anchor="middle">OK · APIM_POLICY_STATUS · jy-04</text>
+
+  <rect class="end" x="92" y="696" width="364" height="48" rx="8"/>
+  <text class="h" x="274" y="716" text-anchor="middle">product-pricing-v2</text>
+  <text class="s" x="274" y="734" text-anchor="middle">OK · APIM_QUOTE · jy-05</text>
+
+  <rect class="box" x="92" y="764" width="364" height="48" rx="8"/>
+  <text class="h" x="274" y="784" text-anchor="middle">Any other operation</text>
+  <text class="s" x="274" y="802" text-anchor="middle">OK · APIM_GENERIC</text>
+
+  <rect class="box" x="32" y="828" width="424" height="44" rx="8"/>
+  <text class="s" x="244" y="855" text-anchor="middle">No HTTP call. Report adds 45 ms. ZEN is not called.</text>
+
+  <!-- DETERMINISTIC -->
+  <rect class="hot" x="508" y="408" width="424" height="58" rx="8"/>
+  <text class="h" x="720" y="430" text-anchor="middle">DETERMINISTIC · rules 3–4</text>
+  <text class="s" x="720" y="450" text-anchor="middle">underwrite_term_life(facts) · poc/tool.py</text>
+
+  <line class="line" x1="720" y1="466" x2="720" y2="488" marker-end="url(#arrow)"/>
+  <polygon class="hot" points="720,492 830,548 720,604 610,548"/>
+  <text class="h" x="720" y="552" text-anchor="middle">Facts present?</text>
+
+  <line class="line" x1="650" y1="604" x2="614" y2="632" marker-end="url(#arrow)"/>
+  <line class="line" x1="790" y1="604" x2="826" y2="632" marker-end="url(#arrow)"/>
+  <text class="s" x="628" y="622">No</text>
+  <text class="s" x="792" y="622">Yes</text>
+
+  <rect class="stop" x="508" y="636" width="200" height="52" rx="8"/>
+  <text class="h" x="608" y="658" text-anchor="middle">ValueError</text>
+  <text class="s" x="608" y="676" text-anchor="middle">facts are required</text>
+
+  <rect class="box" x="732" y="636" width="200" height="52" rx="8"/>
+  <text class="h" x="832" y="658" text-anchor="middle">Release gate</text>
+  <text class="s" x="832" y="676" text-anchor="middle">JDM + zen.json</text>
+
+  <line class="line" x1="832" y1="688" x2="832" y2="708" marker-end="url(#arrow)"/>
+  <polygon class="hot" points="832,712 960,768 832,824 704,768"/>
+  <text class="h" x="832" y="762" text-anchor="middle">Hash, version,</text>
+  <text class="h" x="832" y="780" text-anchor="middle">approver match?</text>
+
+  <line class="line" x1="760" y1="824" x2="720" y2="852" marker-end="url(#arrow)"/>
+  <line class="line" x1="904" y1="824" x2="944" y2="852" marker-end="url(#arrow)"/>
+  <text class="s" x="736" y="846">No</text>
+  <text class="s" x="908" y="846">Yes</text>
+
+  <rect class="stop" x="508" y="856" width="200" height="64" rx="8"/>
+  <text class="h" x="608" y="882" text-anchor="middle">ApprovalError</text>
+  <text class="s" x="608" y="902" text-anchor="middle">ZEN does not run</text>
+
+  <rect class="end" x="732" y="856" width="200" height="64" rx="8"/>
+  <text class="h" x="832" y="880" text-anchor="middle">ZEN evaluate</text>
+  <text class="s" x="832" y="898" text-anchor="middle">Accept, Decline, Refer</text>
+  <text class="s" x="832" y="912" text-anchor="middle">jy-01 · measured</text>
+
+  <!-- AGENTIC -->
+  <rect class="agent" x="984" y="408" width="424" height="58" rx="8"/>
+  <text class="h" x="1196" y="430" text-anchor="middle">AGENTIC · rules 5–8</text>
+  <text class="s" x="1196" y="450" text-anchor="middle">120 ms stub. No live model.</text>
+
+  <line class="line" x1="1196" y1="466" x2="1196" y2="488" marker-end="url(#arrow)"/>
+  <polygon class="agent" points="1196,492 1340,568 1196,644 1052,568"/>
+  <text class="h" x="1196" y="560" text-anchor="middle">Regulated underwriting</text>
+  <text class="h" x="1196" y="578" text-anchor="middle">and facts present?</text>
+
+  <line class="line" x1="1100" y1="644" x2="1088" y2="672" marker-end="url(#arrow)"/>
+  <line class="line" x1="1292" y1="644" x2="1304" y2="672" marker-end="url(#arrow)"/>
+  <text class="s" x="1096" y="662">Yes</text>
+  <text class="s" x="1264" y="662">No</text>
+
+  <rect class="end" x="984" y="676" width="200" height="80" rx="8"/>
+  <text class="h" x="1084" y="702" text-anchor="middle">underwrite_term_life</text>
+  <text class="s" x="1084" y="722" text-anchor="middle">same ZEN decision</text>
+  <text class="s" x="1084" y="740" text-anchor="middle">+25 ms · jy-03</text>
+
+  <rect class="box" x="1208" y="676" width="200" height="80" rx="8"/>
+  <text class="h" x="1308" y="706" text-anchor="middle">PENDING</text>
+  <text class="s" x="1308" y="726" text-anchor="middle">orchestrate_tools</text>
+  <text class="s" x="1308" y="742" text-anchor="middle">_and_explain</text>
+
+  <text class="s" x="32" y="940">Answer-key files in oracle/ are read by the test commands only. A request does not open them.</text>
+  <text class="s" x="32" y="962">Rule order: servicing read, partner quote, complete underwriting, claims STP, partial regulated, fraud, complaint, then default agent.</text>
+</svg>
