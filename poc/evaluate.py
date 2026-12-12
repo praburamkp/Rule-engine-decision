@@ -27,9 +27,9 @@ from poc.engines import (
     file_sha256,
     load_release,
 )
-from poc.metrics import matches_underwriting, percentile
+from poc.metrics import matches_decision, percentile
 from poc.performance_report import write_performance_artifacts
-from poc.tool import underwrite_term_life
+from poc.tool import evaluate_assistant_turn
 
 WEIGHTS = {
     "correctness": 5,
@@ -55,7 +55,7 @@ def run_oracle(engine, cases) -> list:
         except Exception as exc:
             failures.append({"id": case["id"], "error": str(exc)})
             continue
-        if not matches_underwriting(actual, case["expected"]):
+        if not matches_decision(actual, case["expected"]):
             failures.append(
                 {
                     "id": case["id"],
@@ -127,11 +127,201 @@ def _drools_status() -> dict:
     if shutil.which("java"):
         return {
             "status": "blocked",
-            "reason": "A JDK is on PATH, but this POC has no Maven runner yet. rules/uw_term_life.drl was not executed.",
+            "reason": "A JDK is on PATH, but this POC has no Maven runner yet. rules/assistant_performance.drl was not executed.",
         }
     return {
         "status": "blocked",
-        "reason": "No JDK on PATH. rules/uw_term_life.drl is authored and was not executed.",
+        "reason": "No JDK on PATH. rules/assistant_performance.drl is authored and was not executed.",
+    }
+
+
+SELECTION_WEIGHTS = {
+    "business_editing": 5,
+    "git_ci": 5,
+    "data_control": 4,
+    "evidence": 4,
+    "rule_testing": 4,
+    "reports": 3,
+    "workflow": 3,
+    "architecture": 3,
+    "latency": 3,
+    "locale": 3,
+    "licence": 2,
+    "cost": 2,
+}
+SELECTION_ORDER = (
+    "licence",
+    "cost",
+    "business_editing",
+    "git_ci",
+    "locale",
+    "data_control",
+    "rule_testing",
+    "reports",
+    "workflow",
+    "architecture",
+    "evidence",
+    "latency",
+)
+
+
+def _latency_fit(p95_ms) -> str:
+    if p95_ms is None:
+        return "weak"
+    if p95_ms < LATENCY_BUDGET_MS:
+        return "strong"
+    return "partial"
+
+
+def _fit_score(fits: dict) -> dict:
+    strong = partial = weak = score = 0
+    for name in SELECTION_ORDER:
+        fit = fits[name]
+        weight = SELECTION_WEIGHTS[name]
+        if fit == "strong":
+            strong += 1
+            score += 2 * weight
+        elif fit == "partial":
+            partial += 1
+            score += weight
+        else:
+            weak += 1
+    return {"strong": strong, "partial": partial, "weak": weak, "score": score}
+
+
+def _selection_option(option_id, label, licence_label, cost_label, fits, evidence) -> dict:
+    totals = _fit_score(fits)
+    return {
+        "id": option_id,
+        "label": label,
+        "licenceLabel": licence_label,
+        "costLabel": cost_label,
+        "fits": {name: fits[name] for name in SELECTION_ORDER},
+        "evidence": evidence,
+        **totals,
+    }
+
+
+def _build_selection(rows, drools) -> dict:
+    by_id = {row["id"]: row for row in rows}
+    yaml_row = by_id["yaml"]
+    zen_row = by_id["zen"]
+    gate_row = by_id["zen_gate"]
+
+    def tested(row) -> str:
+        return "strong" if row["passed"] == row["cases"] and not row["failures"] else "weak"
+
+    def locale_fit(row) -> str:
+        return "strong" if row["locale"] else "weak"
+
+    def git_fit(row) -> str:
+        return "strong" if row["criteria"]["git_ci"] == 2 else "weak"
+
+    yaml = _selection_option(
+        "yaml",
+        "YAML rules service",
+        "Own build",
+        "$",
+        {
+            "licence": "strong",
+            "cost": "strong",
+            "business_editing": "partial",
+            "git_ci": git_fit(yaml_row),
+            "locale": locale_fit(yaml_row),
+            "data_control": "weak",
+            "rule_testing": tested(yaml_row),
+            "reports": "partial",
+            "workflow": "partial",
+            "architecture": "partial",
+            "evidence": tested(yaml_row),
+            "latency": _latency_fit(yaml_row["p95Ms"]),
+        },
+        "Executed in-process. 20 answer-key cases, locale probes, and the latency-mutant Git check. "
+        "A changed YAML file is live as soon as it is loaded. No business editor.",
+    )
+    brms = _selection_option(
+        "gorules_brms",
+        "GoRules BRMS (hypothesis)",
+        "Commercial editor, MIT runtime",
+        "$$",
+        {
+            "licence": "partial",
+            "cost": "partial",
+            "business_editing": "partial",
+            "git_ci": git_fit(gate_row),
+            "locale": locale_fit(gate_row),
+            "data_control": "strong" if gate_row["audit"] else "weak",
+            "rule_testing": tested(gate_row),
+            "reports": "strong" if gate_row["audit"] else "partial",
+            "workflow": "strong",
+            "architecture": "partial",
+            "evidence": tested(gate_row),
+            "latency": _latency_fit(gate_row["p95Ms"]),
+        },
+        "Commercial screen editor was not installed. Evidence is ZEN plus the release gate: "
+        "JDM hash, approver, 20 answer-key cases, locale probes, and the Git mutant. "
+        "Business editing stays partial until an underwriter changes a table in the editor.",
+    )
+    zen = _selection_option(
+        "zen",
+        "ZEN Engine alone",
+        "Open source, MIT",
+        "$",
+        {
+            "licence": "strong",
+            "cost": "strong",
+            "business_editing": "partial",
+            "git_ci": git_fit(zen_row),
+            "locale": locale_fit(zen_row),
+            "data_control": "weak",
+            "rule_testing": tested(zen_row),
+            "reports": "partial",
+            "workflow": "strong",
+            "architecture": "strong",
+            "evidence": tested(zen_row),
+            "latency": _latency_fit(zen_row["p95Ms"]),
+        },
+        "Executed through zen-engine on the JDM decision table. No release gate, so a changed file is live on load.",
+    )
+    drools_option = _selection_option(
+        "drools",
+        "Drools (KIE)",
+        "Open source, Apache 2.0",
+        "$",
+        {
+            "licence": "strong",
+            "cost": "strong",
+            "business_editing": "weak",
+            "git_ci": "weak",
+            "locale": "weak",
+            "data_control": "weak",
+            "rule_testing": "weak",
+            "reports": "weak",
+            "workflow": "weak",
+            "architecture": "partial",
+            "evidence": "weak",
+            "latency": "weak",
+        },
+        drools["reason"] + f" {drools['rules']} rules are authored in the DRL file.",
+    )
+    options = [yaml, brms, zen, drools_option]
+    options.sort(key=lambda item: (-item["score"], -item["strong"], -item["partial"], item["label"]))
+    for index, item in enumerate(options, start=1):
+        item["rank"] = index
+    max_score = 2 * sum(SELECTION_WEIGHTS.values())
+    return {
+        "legend": {"strong": "Strong fit", "partial": "Partial fit", "weak": "Weak fit"},
+        "priority": "A strong fit scores twice a partial fit. A weak fit scores 0.",
+        "maxScore": max_score,
+        "weights": SELECTION_WEIGHTS,
+        "criteria": list(SELECTION_ORDER),
+        "options": options,
+        "recommendation": (
+            "Use ZEN as the Lane B runtime and keep GoRules decision tables (JDM). "
+            "GoRules BRMS is the hypothesis for business-owned authoring and approvals. "
+            "This POC measured the release gate in front of ZEN, not the BRMS screen editor. "
+            "Keep the Git and CI gate. The YAML rules service remains the comparison for a custom interpreter."
+        ),
     }
 
 
@@ -176,11 +366,11 @@ def write_releases() -> None:
     YAML_RELEASE.parent.mkdir(parents=True, exist_ok=True)
     for path, dest in ((YAML_PATH, YAML_RELEASE), (JDM_PATH, ZEN_RELEASE)):
         release = {
-            "ruleset": "uw-term-life",
+            "ruleset": "assistant-performance",
             "version": "1.3.0",
             "artifact": path.name,
             "sha256": file_sha256(path),
-            "approver": "uw.lead",
+            "approver": "assistant.lead",
             "approvedAt": "2026-12-12",
         }
         dest.write_text(json.dumps(release, indent=2) + "\n", encoding="utf-8", newline="\n")
@@ -234,10 +424,10 @@ def run() -> dict:
     yaml_locale = _locale_misses(YamlRules(split_yaml_health_review(yaml_doc)))
     jdm_locale = _locale_misses(ZenRules(split_jdm_health_review(jdm_doc)))
     yaml_mutant = any(
-        item["id"] == "02-age-under-18" for item in run_oracle(YamlRules(mutate_age_floor_yaml(yaml_doc)), cases)
+        item["id"] == "02-latency-hard-stop" for item in run_oracle(YamlRules(mutate_age_floor_yaml(yaml_doc)), cases)
     )
     jdm_mutant = any(
-        item["id"] == "02-age-under-18" for item in run_oracle(ZenRules(mutate_age_floor_jdm(jdm_doc)), cases)
+        item["id"] == "02-latency-hard-stop" for item in run_oracle(ZenRules(mutate_age_floor_jdm(jdm_doc)), cases)
     )
     def _rejects(engine, release_path) -> bool:
         try:
@@ -266,8 +456,9 @@ def run() -> dict:
 
     drools = _drools_status()
     drools["rules"] = sum(1 for line in DRL_PATH.read_text(encoding="utf-8").splitlines() if line.startswith("rule "))
-    sample_case = next(case for case in cases if case["id"] == "07-health-review")
-    decision = _decision_text(rows, drools["reason"])
+    sample_case = next(case for case in cases if case["id"] == "07-risk-review")
+    selection = _build_selection(rows, drools)
+    decision = selection["recommendation"] + " " + _decision_text(rows, drools["reason"])
     return {
         "ruleset": oracle["ruleset"],
         "version": oracle["version"],
@@ -283,24 +474,49 @@ def run() -> dict:
         },
         "ranking": rows,
         "drools": drools,
+        "selection": selection,
         "decision": decision,
-        "sample": underwrite_term_life(sample_case["facts"]),
+        "sample": evaluate_assistant_turn(sample_case["facts"]),
         "notes": [
             "Correctness scores 2 only when all 20 oracle cases match.",
-            "Business editing scores 1 when the Malaysia BMI change is a data edit and the probes pass. No underwriter UI was run, so no option scored 2.",
-            "Git and CI scores 2 when a mutant that changes the age floor from 18 to 10 fails case 02.",
+            "Business editing scores 1 when the Malaysia risk-score change is a data edit and the probes pass. No editor UI was run, so no option scored 2.",
+            "Git and CI scores 2 when a mutant that moves the latency hard stop from 8000 ms to 20000 ms fails case 02.",
             "Approval scores 2 when the release gate refuses a hash that is not in the release file.",
-            "Locale scores 2 when Singapore stays at BMI 30 and Malaysia moves to BMI 32.",
-            "Data control scores 2 because every executed engine evaluated facts in-process.",
-            "Latency scores 2 when p95 over 1,000 calls is under 50 ms. Faster than that does not add points.",
-            "Licence scores 2 for the own-build YAML service, MIT-licensed ZEN, and the local release file. A paid GoRules BRMS subscription was not scored.",
+            "Locale scores 2 when Singapore stays at risk score 60 and Malaysia moves to risk score 70.",
+            "Data control on the engine score is in-process evaluation. On the tool-selection scorecard, data control is strong only when the release gate is present.",
+            "Latency is strong when p95 over 1,000 calls is under 50 ms. Weak fits add no selection points.",
+            "Licence and cost follow the scorecard: own build and MIT or Apache are strong; the commercial BRMS editor is a partial fit.",
         ],
     }
 
 
+def _format_selection(selection: dict) -> list:
+    lines = [
+        "Tool selection (strong fit and partial fit only; weak fit scores 0)",
+        selection["priority"],
+        "",
+        f"{'Rank':<6}{'Option':<28}{'Score':>8}{'Strong':>8}{'Partial':>9}{'Weak':>6}",
+    ]
+    for option in selection["options"]:
+        lines.append(
+            f"{option['rank']:<6}{option['label']:<28}{option['score']:>8}"
+            f"{option['strong']:>8}{option['partial']:>9}{option['weak']:>6}"
+        )
+    lines.append("")
+    header = f"{'Criterion':<20}" + "".join(f"{option['label'][:16]:>18}" for option in selection["options"])
+    lines.append(header)
+    for name in selection["criteria"]:
+        cells = "".join(f"{option['fits'][name]:>18}" for option in selection["options"])
+        lines.append(f"{name:<20}{cells}")
+    lines.append("")
+    for option in selection["options"]:
+        lines.append(f"{option['label']}: {option['evidence']}")
+    return lines
+
+
 def format_report(report) -> str:
     lines = [
-        "Term life underwriting bake-off",
+        "Assistant and performance rules bake-off",
         f"Oracle {report['oracleCases']} cases | ruleset {report['ruleset']} {report['version']} | ZEN {report['runtime']['zenEngine']}",
         "",
         f"{'Rank':<6}{'Option':<24}{'Score':>8}{'Cases':>10}{'p95 ms':>10}{'Audit':>8}{'Locale':>8}",
@@ -320,7 +536,9 @@ def format_report(report) -> str:
     lines.append("")
     lines.append(report["decision"])
     lines.append("")
-    lines.append("Sample agent tool call, case 07 (smoker, BMI 31, Singapore):")
+    lines.extend(_format_selection(report["selection"]))
+    lines.append("")
+    lines.append("Sample agent tool call, case 07 (PII detected, risk score 65, Singapore):")
     lines.append(json.dumps(report["sample"], indent=2))
     lines.append("")
     lines.append("How points were awarded:")
@@ -337,7 +555,7 @@ def main(argv=None) -> int:
     destination = ORACLE_PATH.parents[1] / "evaluation" / "report.json"
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    perf_paths = write_performance_artifacts()
+    perf_paths = write_performance_artifacts(selection=report["selection"])
     print(format_report(report))
     print(f"\nWrote {destination}")
     print(

@@ -112,7 +112,7 @@
 
   <h2>Flowchart</h2>
   <p class="caption">Same diagram as <code>docs/flowchart.svg</code>. Open that file on its own to present it full screen.</p>
-  <img src="flowchart.svg" alt="Flowchart from handle_request through the golden router to APIM, ZEN underwriting, or the agent stub." style="width:100%; height:auto; background:#fafaf9; border:1px solid var(--line); border-radius:8px;" />
+  <img src="flowchart.svg" alt="Flowchart from handle_request through the golden router to a direct API, ZEN assistant rules, or the agent stub." style="width:100%; height:auto; background:#fafaf9; border:1px solid var(--line); border-radius:8px;" />
 
   <h2>1. The function each step calls</h2>
   <ol class="calls">
@@ -123,74 +123,74 @@
   </ol>
 
   <div class="grid">
+    <article class="card">
+      <div class="tag agent">Lane A</div>
+      <h3>Agentic</h3>
+      <p>The gateway adds a fixed <strong>120 ms</strong>. There is no live LLM in this POC.</p>
+      <p>If the case is a governed assistant turn and the turn facts are already present, it then calls <code>evaluate_assistant_turn</code> and adds <strong>25 ms</strong>.</p>
+      <p>Otherwise it returns <code>PENDING</code> and <code>agentPlan: orchestrate_tools_and_explain</code>.</p>
+    </article>
     <article class="card hot">
-      <div class="tag rules">DETERMINISTIC</div>
-      <h3>Rules service</h3>
-      <p><code>underwrite_term_life(facts)</code> in <code>poc/tool.py</code>.</p>
-      <p>That calls <code>load_zen_release_gate()</code>, which reads <code>rules/uw_term_life.jdm.json</code> and <code>rules/releases/zen.json</code>.</p>
-      <p>The gate checks the file hash, version <code>1.3.0</code>, ruleset, and approver <code>uw.lead</code>. A mismatch raises <code>ApprovalError</code> and ZEN does not run.</p>
+      <div class="tag rules">Lane B</div>
+      <h3>Deterministic</h3>
+      <p><code>evaluate_assistant_turn(facts)</code> in <code>poc/tool.py</code>.</p>
+      <p>That calls <code>load_zen_release_gate()</code>, which reads <code>rules/assistant_performance.jdm.json</code> and <code>rules/releases/zen.json</code>.</p>
+      <p>The gate checks the file hash, version <code>1.3.0</code>, ruleset, and approver <code>assistant.lead</code>. A mismatch raises <code>ApprovalError</code> and ZEN does not run.</p>
       <p>On a match, <code>zen.ZenEngine</code> evaluates the decision table and returns Accept, Decline, or Refer, plus a reason code.</p>
     </article>
     <article class="card">
-      <div class="tag api">APIM_DIRECT</div>
-      <h3>API stub</h3>
+      <div class="tag api">Lane C</div>
+      <h3>Direct API through APIM</h3>
       <p><code>_stub_apim(operation, context)</code> in <code>poc/gateway.py</code>.</p>
-      <p><code>policy-servicing-v1</code> returns policy status. <code>product-pricing-v2</code> returns a sample premium.</p>
+      <p><code>knowledge-search-v1</code> returns a knowledge hit for the chat. <code>performance-metrics-v2</code> returns a sample latency metric.</p>
       <p>No HTTP call is made. The report adds a fixed <strong>45 ms</strong> so the path can be compared with the others.</p>
-    </article>
-    <article class="card">
-      <div class="tag agent">AGENTIC</div>
-      <h3>Agent stub</h3>
-      <p>The gateway adds a fixed <strong>120 ms</strong>. There is no live LLM in this POC.</p>
-      <p>If the case is regulated underwriting and applicant facts are already present, it then calls the same <code>underwrite_term_life</code> tool and adds <strong>25 ms</strong>.</p>
-      <p>Otherwise it returns <code>PENDING</code> and <code>agentPlan: orchestrate_tools_and_explain</code>.</p>
     </article>
   </div>
 
-  <div class="note">The router stays YAML. The underwriting table stays JDM on ZEN. YAML engines in the bake-off score are a comparison. <code>handle_request</code> does not call them.</div>
+  <div class="note">Lane B runs the JDM decision table on ZEN. The YAML rules service is the comparison interpreter. GoRules BRMS is the hypothesis for business-owned authoring and approvals. The scorecard, including reports, workflow, architecture, evidence, and latency, is in <code>evaluation/performance_report.html</code>.</div>
 
   <h2>2. Router order</h2>
   <p>First match wins. Later rules are not evaluated.</p>
   <table>
     <thead>
-      <tr><th>Order</th><th>Rule id</th><th>Mode</th><th>Reason</th></tr>
+      <tr><th>Order</th><th>Lane</th><th>Rule id</th><th>Mode</th></tr>
     </thead>
     <tbody>
-      <tr><td>1</td><td><code>apim-read-only-servicing</code></td><td>APIM_DIRECT</td><td>GOLDEN_READ_API</td></tr>
-      <tr><td>2</td><td><code>apim-partner-quote</code></td><td>APIM_DIRECT</td><td>GOLDEN_PARTNER_QUOTE</td></tr>
-      <tr><td>3</td><td><code>deterministic-regulated-complete</code></td><td>DETERMINISTIC</td><td>GOLDEN_STP_RULES</td></tr>
-      <tr><td>4</td><td><code>deterministic-claims-stp</code></td><td>DETERMINISTIC</td><td>GOLDEN_CLAIMS_STP</td></tr>
-      <tr><td>5</td><td><code>agentic-regulated-incomplete</code></td><td>AGENTIC</td><td>GOLDEN_GATHER_THEN_RULES</td></tr>
-      <tr><td>6</td><td><code>agentic-claims-investigation</code></td><td>AGENTIC</td><td>GOLDEN_FRAUD_AGENT</td></tr>
-      <tr><td>7</td><td><code>agentic-complex-servicing</code></td><td>AGENTIC</td><td>GOLDEN_HUMAN_COMPLEX</td></tr>
-      <tr><td>8</td><td><code>agentic-default</code></td><td>AGENTIC</td><td>GOLDEN_DEFAULT_AGENT</td></tr>
+      <tr><td>1</td><td>Lane A</td><td><code>agentic-regulated-incomplete</code></td><td>AGENTIC</td></tr>
+      <tr><td>2</td><td>Lane A</td><td><code>agentic-performance-anomaly</code></td><td>AGENTIC</td></tr>
+      <tr><td>3</td><td>Lane A</td><td><code>agentic-assistant-escalation</code></td><td>AGENTIC</td></tr>
+      <tr><td>4</td><td>Lane B</td><td><code>deterministic-assistant-complete</code></td><td>DETERMINISTIC</td></tr>
+      <tr><td>5</td><td>Lane B</td><td><code>deterministic-performance-stp</code></td><td>DETERMINISTIC</td></tr>
+      <tr><td>6</td><td>Lane C</td><td><code>direct-assistant-knowledge</code></td><td>APIM_DIRECT</td></tr>
+      <tr><td>7</td><td>Lane C</td><td><code>direct-performance-metrics</code></td><td>APIM_DIRECT</td></tr>
+      <tr><td>8</td><td>Lane A</td><td><code>agentic-default</code></td><td>AGENTIC</td></tr>
     </tbody>
   </table>
-  <p class="caption">Source: <code>rules/execution_router.yaml</code>. The last rule matches anything still unmatched.</p>
+  <p class="caption">Source: <code>rules/execution_router.yaml</code>. Order is Lane A, Lane B, Lane C. Rule 8 is the Lane A catch-all and stays last.</p>
 
   <h2>3. Three requests, end to end</h2>
 
-  <h3>Complete underwriting — journey <code>jy-01-uw-stp-clean</code></h3>
+  <h3>Lane A — partial assistant turn, journey <code>jy-03-partial-assistant-then-rules</code></h3>
   <ol class="calls">
-    <li>Context: domain <code>underwriting</code>, regulated, data <code>complete</code>. Facts: age 35, Singapore, BMI 24, sum assured 200,000.</li>
-    <li>Router hits rule 3 and returns <code>DETERMINISTIC</code> / <code>GOLDEN_STP_RULES</code>.</li>
-    <li><code>underwrite_term_life</code> passes the release gate and ZEN returns <code>Accept</code> / <code>STP_CLEAN</code>.</li>
+    <li>Turn facts are complete enough to decide, but <code>dataCompleteness</code> is <code>partial</code>.</li>
+    <li>Router hits rule 1 and returns <code>AGENTIC</code> / <code>GOLDEN_GATHER_THEN_RULES</code>.</li>
+    <li>The agent itself is a timer of 120 ms. Because facts are present and the turn is a governed assistant decision, the stub then calls <code>evaluate_assistant_turn</code>.</li>
+    <li>ZEN returns <code>Accept</code> / <code>ALLOW_CLEAN</code>. The report adds another 25 ms for the follow-up. Projected time is about 146 ms.</li>
+  </ol>
+
+  <h3>Lane B — complete assistant turn, journey <code>jy-01-assistant-allow-clean</code></h3>
+  <ol class="calls">
+    <li>Context: domain <code>assistant</code>, regulated, data <code>complete</code>. Facts: 800 ms response, Singapore, no PII, risk score 20, 500 tokens.</li>
+    <li>Router hits rule 4 and returns <code>DETERMINISTIC</code> / <code>GOLDEN_ASSISTANT_RULES</code>.</li>
+    <li><code>evaluate_assistant_turn</code> passes the release gate and ZEN returns <code>Accept</code> / <code>ALLOW_CLEAN</code>.</li>
     <li>Timings are measured. Nothing is simulated on this path.</li>
   </ol>
 
-  <h3>Partial underwriting — journey <code>jy-03-uw-partial-agent-then-rules</code></h3>
+  <h3>Lane C — knowledge lookup, journey <code>jy-04-knowledge-search</code></h3>
   <ol class="calls">
-    <li>Same applicant facts, but <code>dataCompleteness</code> is <code>partial</code>.</li>
-    <li>Router hits rule 5 and returns <code>AGENTIC</code> / <code>GOLDEN_GATHER_THEN_RULES</code>.</li>
-    <li>The agent itself is a timer of 120 ms. Because facts are present and the decision is regulated underwriting, the stub then calls <code>underwrite_term_life</code>.</li>
-    <li>ZEN still returns <code>Accept</code> / <code>STP_CLEAN</code>. The report adds another 25 ms for the follow-up. Projected time is about 146 ms.</li>
-  </ol>
-
-  <h3>Policy status — journey <code>jy-04-policy-status-apim</code></h3>
-  <ol class="calls">
-    <li>Context: domain <code>servicing</code>, intent <code>policy_status</code>, not regulated, data complete. Policy <code>PL-908877</code>.</li>
-    <li>Router hits rule 1 and returns <code>APIM_DIRECT</code> / <code>GOLDEN_READ_API</code> / <code>policy-servicing-v1</code>.</li>
-    <li><code>_stub_apim</code> returns <code>OK</code> / <code>APIM_POLICY_STATUS</code> and status <code>IN_FORCE</code>.</li>
+    <li>Context: domain <code>assistant</code>, intent <code>knowledge_lookup</code>, not regulated, data complete.</li>
+    <li>Router hits rule 6 and returns <code>APIM_DIRECT</code> / <code>GOLDEN_KNOWLEDGE_API</code> / <code>knowledge-search-v1</code>.</li>
+    <li><code>_stub_apim</code> returns <code>OK</code> / <code>KNOWLEDGE_HIT</code>.</li>
     <li>ZEN is not called. The report adds 45 ms.</li>
   </ol>
 
@@ -208,7 +208,7 @@
       </tr>
       <tr>
         <td><code>oracle/cases.json</code><br>20 cases</td>
-        <td><code>run</code> and <code>suite_underwriting</code></td>
+        <td><code>run</code> and <code>suite_assistant</code></td>
         <td><code>engine.evaluate(facts)</code> and <code>handle_request</code> on the deterministic path</td>
       </tr>
       <tr>
@@ -236,7 +236,7 @@
         <td><code>python -m poc</code></td>
         <td><code>poc/evaluate.py</code> <code>main</code></td>
         <td>
-          <code>run()</code> builds four engines (YAML, YAML + gate, ZEN, ZEN + gate), scores them on the 20 underwriting cases, then calls <code>underwrite_term_life</code> once for sample case 07.
+          <code>run()</code> builds four engines (YAML, YAML + gate, ZEN, ZEN + gate), scores them on the 20 assistant-turn cases, then calls <code>evaluate_assistant_turn</code> once for sample case 07.
           It then calls <code>write_performance_artifacts()</code>.
         </td>
         <td><code>evaluation/report.json</code> and the three performance reports</td>
@@ -245,7 +245,7 @@
         <td><code>python -m poc --performance</code></td>
         <td><code>poc/performance_report.py</code></td>
         <td>
-          <code>suite_routing</code>, then <code>suite_underwriting</code> (router + ZEN gate through <code>handle_request</code>), then <code>suite_journeys</code>.
+          <code>suite_routing</code>, then <code>suite_assistant</code> (router + ZEN gate through <code>handle_request</code>), then <code>suite_journeys</code>.
           Each case is warmed up 10 times and timed 50 times.
         </td>
         <td><code>evaluation/performance_report.md</code><br><code>.html</code> and <code>.json</code></td>
@@ -259,16 +259,16 @@
       <tr><th>Piece</th><th>In this POC</th></tr>
     </thead>
     <tbody>
-      <tr><td>Router and ZEN underwriting</td><td>Real Python calls. Time is measured.</td></tr>
-      <tr><td>Release gate</td><td>Real check on every <code>underwrite_term_life</code> call. The performance suite builds the gate once and reuses <code>evaluate</code>.</td></tr>
+      <tr><td>Router and ZEN assistant rules</td><td>Real Python calls. Time is measured.</td></tr>
+      <tr><td>Release gate</td><td>Real check on every <code>evaluate_assistant_turn</code> call. The performance suite builds the gate once and reuses <code>evaluate</code>.</td></tr>
       <tr><td>APIM and the agent</td><td>Stubs. Latency numbers are added so the report can show those paths. No network and no model.</td></tr>
       <tr><td>YAML rules service</td><td>Called only inside the bake-off score in <code>evaluate.run</code>. Not on the request path.</td></tr>
-      <tr><td><code>rules/uw_term_life.drl</code> (Drools)</td><td>Authored. Never executed. No JDK is required for the Python path above.</td></tr>
+      <tr><td><code>rules/assistant_performance.drl</code> (Drools)</td><td>Authored. Never executed. No JDK is required for the Python path above.</td></tr>
       <tr><td>GoRules BRMS editor</td><td>Not installed. The JDM file is what an editor would open later.</td></tr>
     </tbody>
   </table>
 
-  <div class="warn">Thresholds in the term-life table are bake-off samples. They are not a production underwriting manual.</div>
+  <div class="warn">Thresholds in the assistant-turn table are bake-off samples, including the 2.5 s target and 8 s hard stop. They are not a production performance manual.</div>
   <p class="caption">Open <code>evaluation/performance_report.html</code> for the pass/fail row of every case. This page is the call sequence behind those rows.</p>
 </main>
 </body>

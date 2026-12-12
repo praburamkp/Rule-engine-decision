@@ -1,0 +1,99 @@
+package assistant.performance;
+
+// Same assistant-turn decision as rules/assistant_performance.yaml and
+// rules/assistant_performance.jdm.json. First-hit order is expressed with salience.
+// This file is the Drools authoring artifact. The scorecard does not execute it
+// unless a JDK is on PATH.
+
+declare AssistantTurn
+    responseMs : int
+    tokenCount : long
+    piiDetected : boolean
+    riskScore : double
+    intentClass : int
+    region : String
+    sensitivity : String
+    decision : String
+    reasonCode : String
+    evidence : String
+end
+
+rule "Latency hard stop"
+    salience 100
+    when
+        $t : AssistantTurn(decision == null, responseMs > 8000)
+    then
+        modify($t) { setDecision("Decline"), setReasonCode("LATENCY_HARD_STOP"), setEvidence("") };
+end
+
+rule "Latency over target"
+    salience 90
+    when
+        $t : AssistantTurn(decision == null, responseMs > 2500)
+    then
+        modify($t) { setDecision("Refer"), setReasonCode("LATENCY_OVER_TARGET"), setEvidence("") };
+end
+
+rule "Region"
+    salience 80
+    when
+        $t : AssistantTurn(decision == null, region not in ("SG", "MY"))
+    then
+        modify($t) { setDecision("Refer"), setReasonCode("REGION"), setEvidence("") };
+end
+
+rule "Sensitive content"
+    salience 70
+    when
+        $t : AssistantTurn(decision == null, sensitivity == "material")
+    then
+        modify($t) { setDecision("Refer"), setReasonCode("SENSITIVE_CONTENT"), setEvidence("") };
+end
+
+rule "Risk block"
+    salience 60
+    when
+        $t : AssistantTurn(decision == null, piiDetected == true, riskScore >= 80)
+    then
+        modify($t) { setDecision("Decline"), setReasonCode("RISK_BLOCK"), setEvidence("") };
+end
+
+rule "Risk review"
+    salience 50
+    when
+        $t : AssistantTurn(decision == null, piiDetected == true, riskScore >= 60)
+    then
+        modify($t) { setDecision("Refer"), setReasonCode("RISK_REVIEW"), setEvidence("") };
+end
+
+rule "Token budget"
+    salience 40
+    when
+        $t : AssistantTurn(decision == null, tokenCount > 8000)
+    then
+        modify($t) { setDecision("Refer"), setReasonCode("TOKEN_BUDGET"), setEvidence("") };
+end
+
+rule "Complex intent"
+    salience 30
+    when
+        $t : AssistantTurn(decision == null, intentClass == 4, tokenCount > 2000)
+    then
+        modify($t) { setDecision("Refer"), setReasonCode("COMPLEX_INTENT"), setEvidence("") };
+end
+
+rule "Allow clean"
+    salience 20
+    when
+        $t : AssistantTurn(decision == null, responseMs <= 2500, piiDetected == false, riskScore < 60, tokenCount <= 2000)
+    then
+        modify($t) { setDecision("Accept"), setReasonCode("ALLOW_CLEAN"), setEvidence("") };
+end
+
+rule "Allow with trace"
+    salience 10
+    when
+        $t : AssistantTurn(decision == null)
+    then
+        modify($t) { setDecision("Accept"), setReasonCode("ALLOW_WITH_TRACE"), setEvidence("EVAL_TRACE") };
+end

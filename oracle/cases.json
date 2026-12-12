@@ -1,107 +1,107 @@
 {
-  "ruleset": "uw-term-life",
+  "ruleset": "assistant-performance",
   "version": "1.3.0",
   "hitPolicy": "first",
   "cases": [
     {
-      "id": "01-stp-clean-sg",
-      "facts": {"age": 35, "sumAssured": 200000, "smoker": false, "bmi": 24, "occupationClass": 1, "country": "SG", "disclosure": "none"},
-      "expected": {"decision": "Accept", "reasonCode": "STP_CLEAN", "evidenceRequired": []}
+      "id": "01-allow-clean-sg",
+      "facts": {"responseMs": 800, "tokenCount": 500, "piiDetected": false, "riskScore": 20, "intentClass": 1, "region": "SG", "sensitivity": "none"},
+      "expected": {"decision": "Accept", "reasonCode": "ALLOW_CLEAN", "evidenceRequired": []}
     },
     {
-      "id": "02-age-under-18",
-      "facts": {"age": 17, "sumAssured": 100000, "smoker": false, "bmi": 22, "occupationClass": 1, "country": "SG", "disclosure": "none"},
-      "expected": {"decision": "Decline", "reasonCode": "AGE_OUT_OF_RANGE", "evidenceRequired": []}
+      "id": "02-latency-hard-stop",
+      "facts": {"responseMs": 9000, "tokenCount": 500, "piiDetected": false, "riskScore": 20, "intentClass": 1, "region": "SG", "sensitivity": "none"},
+      "expected": {"decision": "Decline", "reasonCode": "LATENCY_HARD_STOP", "evidenceRequired": []}
     },
     {
-      "id": "03-age-over-65",
-      "facts": {"age": 66, "sumAssured": 100000, "smoker": false, "bmi": 22, "occupationClass": 1, "country": "SG", "disclosure": "none"},
-      "expected": {"decision": "Decline", "reasonCode": "AGE_OUT_OF_RANGE", "evidenceRequired": []}
+      "id": "03-latency-over-target",
+      "facts": {"responseMs": 2600, "tokenCount": 500, "piiDetected": false, "riskScore": 20, "intentClass": 1, "region": "SG", "sensitivity": "none"},
+      "expected": {"decision": "Refer", "reasonCode": "LATENCY_OVER_TARGET", "evidenceRequired": []}
     },
     {
-      "id": "04-jurisdiction",
-      "facts": {"age": 40, "sumAssured": 300000, "smoker": false, "bmi": 24, "occupationClass": 1, "country": "ID", "disclosure": "none"},
-      "expected": {"decision": "Refer", "reasonCode": "JURISDICTION", "evidenceRequired": []}
+      "id": "04-region",
+      "facts": {"responseMs": 800, "tokenCount": 500, "piiDetected": false, "riskScore": 20, "intentClass": 1, "region": "ID", "sensitivity": "none"},
+      "expected": {"decision": "Refer", "reasonCode": "REGION", "evidenceRequired": []}
     },
     {
-      "id": "05-medical-disclosure",
-      "facts": {"age": 40, "sumAssured": 300000, "smoker": false, "bmi": 24, "occupationClass": 1, "country": "MY", "disclosure": "material"},
-      "expected": {"decision": "Refer", "reasonCode": "MEDICAL_DISCLOSURE", "evidenceRequired": []}
+      "id": "05-sensitive-content",
+      "facts": {"responseMs": 800, "tokenCount": 500, "piiDetected": false, "riskScore": 20, "intentClass": 1, "region": "SG", "sensitivity": "material"},
+      "expected": {"decision": "Refer", "reasonCode": "SENSITIVE_CONTENT", "evidenceRequired": []}
     },
     {
-      "id": "06-health-decline",
-      "facts": {"age": 45, "sumAssured": 400000, "smoker": true, "bmi": 36, "occupationClass": 2, "country": "SG", "disclosure": "none"},
-      "expected": {"decision": "Decline", "reasonCode": "HEALTH_DECLINE", "evidenceRequired": []}
+      "id": "06-risk-block",
+      "facts": {"responseMs": 800, "tokenCount": 500, "piiDetected": true, "riskScore": 80, "intentClass": 2, "region": "SG", "sensitivity": "none"},
+      "expected": {"decision": "Decline", "reasonCode": "RISK_BLOCK", "evidenceRequired": []}
     },
     {
-      "id": "07-health-review",
-      "facts": {"age": 45, "sumAssured": 400000, "smoker": true, "bmi": 31, "occupationClass": 2, "country": "SG", "disclosure": "none"},
-      "expected": {"decision": "Refer", "reasonCode": "HEALTH_REVIEW", "evidenceRequired": []}
+      "id": "07-risk-review",
+      "facts": {"responseMs": 800, "tokenCount": 500, "piiDetected": true, "riskScore": 65, "intentClass": 2, "region": "SG", "sensitivity": "none"},
+      "expected": {"decision": "Refer", "reasonCode": "RISK_REVIEW", "evidenceRequired": []}
     },
     {
-      "id": "08-high-sum",
-      "facts": {"age": 32, "sumAssured": 1500000, "smoker": false, "bmi": 23, "occupationClass": 1, "country": "SG", "disclosure": "none"},
-      "expected": {"decision": "Refer", "reasonCode": "HIGH_SUM_ASSURED", "evidenceRequired": []}
+      "id": "08-token-budget",
+      "facts": {"responseMs": 800, "tokenCount": 9000, "piiDetected": false, "riskScore": 20, "intentClass": 1, "region": "SG", "sensitivity": "none"},
+      "expected": {"decision": "Refer", "reasonCode": "TOKEN_BUDGET", "evidenceRequired": []}
     },
     {
-      "id": "09-occupation",
-      "facts": {"age": 38, "sumAssured": 400000, "smoker": false, "bmi": 26, "occupationClass": 4, "country": "MY", "disclosure": "none"},
-      "expected": {"decision": "Refer", "reasonCode": "OCCUPATION", "evidenceRequired": []}
+      "id": "09-complex-intent",
+      "facts": {"responseMs": 800, "tokenCount": 2500, "piiDetected": false, "riskScore": 20, "intentClass": 4, "region": "SG", "sensitivity": "none"},
+      "expected": {"decision": "Refer", "reasonCode": "COMPLEX_INTENT", "evidenceRequired": []}
     },
     {
-      "id": "10-accept-with-evidence",
-      "facts": {"age": 50, "sumAssured": 400000, "smoker": false, "bmi": 27, "occupationClass": 2, "country": "SG", "disclosure": "none"},
-      "expected": {"decision": "Accept", "reasonCode": "STP_WITH_EVIDENCE", "evidenceRequired": ["GP_REPORT"]}
+      "id": "10-allow-with-trace",
+      "facts": {"responseMs": 800, "tokenCount": 2001, "piiDetected": false, "riskScore": 20, "intentClass": 1, "region": "SG", "sensitivity": "none"},
+      "expected": {"decision": "Accept", "reasonCode": "ALLOW_WITH_TRACE", "evidenceRequired": ["EVAL_TRACE"]}
     },
     {
-      "id": "11-age-18-inclusive",
-      "facts": {"age": 18, "sumAssured": 200000, "smoker": false, "bmi": 24, "occupationClass": 1, "country": "SG", "disclosure": "none"},
-      "expected": {"decision": "Accept", "reasonCode": "STP_CLEAN", "evidenceRequired": []}
+      "id": "11-target-inclusive",
+      "facts": {"responseMs": 2500, "tokenCount": 500, "piiDetected": false, "riskScore": 20, "intentClass": 1, "region": "SG", "sensitivity": "none"},
+      "expected": {"decision": "Accept", "reasonCode": "ALLOW_CLEAN", "evidenceRequired": []}
     },
     {
-      "id": "12-age-65-needs-evidence",
-      "facts": {"age": 65, "sumAssured": 200000, "smoker": false, "bmi": 24, "occupationClass": 1, "country": "SG", "disclosure": "none"},
-      "expected": {"decision": "Accept", "reasonCode": "STP_WITH_EVIDENCE", "evidenceRequired": ["GP_REPORT"]}
+      "id": "12-just-over-target",
+      "facts": {"responseMs": 2501, "tokenCount": 500, "piiDetected": false, "riskScore": 20, "intentClass": 1, "region": "SG", "sensitivity": "none"},
+      "expected": {"decision": "Refer", "reasonCode": "LATENCY_OVER_TARGET", "evidenceRequired": []}
     },
     {
-      "id": "13-clean-upper-bounds",
-      "facts": {"age": 45, "sumAssured": 250000, "smoker": false, "bmi": 29.9, "occupationClass": 1, "country": "SG", "disclosure": "none"},
-      "expected": {"decision": "Accept", "reasonCode": "STP_CLEAN", "evidenceRequired": []}
+      "id": "13-hard-stop-boundary",
+      "facts": {"responseMs": 8000, "tokenCount": 500, "piiDetected": false, "riskScore": 20, "intentClass": 1, "region": "SG", "sensitivity": "none"},
+      "expected": {"decision": "Refer", "reasonCode": "LATENCY_OVER_TARGET", "evidenceRequired": []}
     },
     {
-      "id": "14-bmi-30-nonsmoker",
-      "facts": {"age": 35, "sumAssured": 200000, "smoker": false, "bmi": 30, "occupationClass": 1, "country": "SG", "disclosure": "none"},
-      "expected": {"decision": "Accept", "reasonCode": "STP_WITH_EVIDENCE", "evidenceRequired": ["GP_REPORT"]}
+      "id": "14-risk-60-no-pii",
+      "facts": {"responseMs": 800, "tokenCount": 500, "piiDetected": false, "riskScore": 60, "intentClass": 1, "region": "SG", "sensitivity": "none"},
+      "expected": {"decision": "Accept", "reasonCode": "ALLOW_WITH_TRACE", "evidenceRequired": ["EVAL_TRACE"]}
     },
     {
-      "id": "15-bmi-30-smoker",
-      "facts": {"age": 45, "sumAssured": 400000, "smoker": true, "bmi": 30, "occupationClass": 2, "country": "SG", "disclosure": "none"},
-      "expected": {"decision": "Refer", "reasonCode": "HEALTH_REVIEW", "evidenceRequired": []}
+      "id": "15-risk-60-pii",
+      "facts": {"responseMs": 800, "tokenCount": 500, "piiDetected": true, "riskScore": 60, "intentClass": 2, "region": "SG", "sensitivity": "none"},
+      "expected": {"decision": "Refer", "reasonCode": "RISK_REVIEW", "evidenceRequired": []}
     },
     {
-      "id": "16-bmi-35-smoker",
-      "facts": {"age": 45, "sumAssured": 400000, "smoker": true, "bmi": 35, "occupationClass": 2, "country": "SG", "disclosure": "none"},
-      "expected": {"decision": "Decline", "reasonCode": "HEALTH_DECLINE", "evidenceRequired": []}
+      "id": "16-risk-80-pii",
+      "facts": {"responseMs": 800, "tokenCount": 500, "piiDetected": true, "riskScore": 80, "intentClass": 2, "region": "SG", "sensitivity": "none"},
+      "expected": {"decision": "Decline", "reasonCode": "RISK_BLOCK", "evidenceRequired": []}
     },
     {
-      "id": "17-bmi-34-9-smoker",
-      "facts": {"age": 45, "sumAssured": 400000, "smoker": true, "bmi": 34.9, "occupationClass": 2, "country": "SG", "disclosure": "none"},
-      "expected": {"decision": "Refer", "reasonCode": "HEALTH_REVIEW", "evidenceRequired": []}
+      "id": "17-risk-79-pii",
+      "facts": {"responseMs": 800, "tokenCount": 500, "piiDetected": true, "riskScore": 79, "intentClass": 2, "region": "SG", "sensitivity": "none"},
+      "expected": {"decision": "Refer", "reasonCode": "RISK_REVIEW", "evidenceRequired": []}
     },
     {
-      "id": "18-sum-1000000-exact",
-      "facts": {"age": 35, "sumAssured": 1000000, "smoker": false, "bmi": 24, "occupationClass": 1, "country": "SG", "disclosure": "none"},
-      "expected": {"decision": "Accept", "reasonCode": "STP_WITH_EVIDENCE", "evidenceRequired": ["GP_REPORT"]}
+      "id": "18-tokens-8000-exact",
+      "facts": {"responseMs": 800, "tokenCount": 8000, "piiDetected": false, "riskScore": 20, "intentClass": 1, "region": "SG", "sensitivity": "none"},
+      "expected": {"decision": "Accept", "reasonCode": "ALLOW_WITH_TRACE", "evidenceRequired": ["EVAL_TRACE"]}
     },
     {
-      "id": "19-sum-1000001",
-      "facts": {"age": 35, "sumAssured": 1000001, "smoker": false, "bmi": 24, "occupationClass": 1, "country": "SG", "disclosure": "none"},
-      "expected": {"decision": "Refer", "reasonCode": "HIGH_SUM_ASSURED", "evidenceRequired": []}
+      "id": "19-tokens-8001",
+      "facts": {"responseMs": 800, "tokenCount": 8001, "piiDetected": false, "riskScore": 20, "intentClass": 1, "region": "SG", "sensitivity": "none"},
+      "expected": {"decision": "Refer", "reasonCode": "TOKEN_BUDGET", "evidenceRequired": []}
     },
     {
-      "id": "20-occupation-at-250000",
-      "facts": {"age": 35, "sumAssured": 250000, "smoker": false, "bmi": 24, "occupationClass": 4, "country": "SG", "disclosure": "none"},
-      "expected": {"decision": "Accept", "reasonCode": "STP_CLEAN", "evidenceRequired": []}
+      "id": "20-intent-at-2000",
+      "facts": {"responseMs": 800, "tokenCount": 2000, "piiDetected": false, "riskScore": 20, "intentClass": 4, "region": "SG", "sensitivity": "none"},
+      "expected": {"decision": "Accept", "reasonCode": "ALLOW_CLEAN", "evidenceRequired": []}
     }
   ]
 }

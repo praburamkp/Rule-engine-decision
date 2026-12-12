@@ -6,20 +6,21 @@ from pathlib import Path
 
 from poc.engines import ORACLE_PATH, load_execution_router, load_zen_release_gate
 from poc.gateway import handle_request, SIMULATED_MS
-from poc.metrics import matches_underwriting, percentile
+from poc.metrics import matches_decision, percentile
 
 ROOT = Path(__file__).resolve().parents[1]
 ROUTING_ORACLE = ROOT / "oracle" / "routing_cases.json"
 JOURNEY_ORACLE = ROOT / "oracle" / "journey_cases.json"
 EVAL_DIR = ROOT / "evaluation"
 
-UNDERWRITING_CONTEXT = {
-    "domain": "underwriting",
-    "intent": "underwrite_decision",
+ASSISTANT_CONTEXT = {
+    "domain": "assistant",
+    "intent": "governed_turn",
     "regulatedDecision": True,
     "dataCompleteness": "complete",
-    "channel": "agent_portal",
+    "channel": "chat",
 }
+SUITE_RULES = "assistant_via_router"
 
 WARMUP = 10
 PER_CASE_SAMPLES = 50
@@ -85,7 +86,7 @@ def suite_routing(router) -> dict:
     all_p95 = [row["latencyMs"]["p95"] for row in rows]
     return {
         "name": "golden_execution_routing",
-        "description": "Router chooses AGENTIC, DETERMINISTIC, or APIM_DIRECT before LLM or APIM.",
+        "description": "Router chooses Lane A AGENTIC, Lane B DETERMINISTIC, or Lane C APIM_DIRECT before a model or APIM call.",
         "ruleset": oracle["ruleset"],
         "version": oracle["version"],
         "cases": rows,
@@ -99,7 +100,7 @@ def suite_routing(router) -> dict:
     }
 
 
-def suite_underwriting(uw_engine) -> dict:
+def suite_assistant(rules_engine) -> dict:
     oracle = json.loads(ORACLE_PATH.read_text(encoding="utf-8"))
     router = load_execution_router()
     rows = []
@@ -107,14 +108,14 @@ def suite_underwriting(uw_engine) -> dict:
         router_samples, rules_samples, total_samples = [], [], []
         last_response = None
         for _ in range(WARMUP):
-            handle_request(UNDERWRITING_CONTEXT, case["facts"], router=router, underwrite=uw_engine.evaluate)
+            handle_request(ASSISTANT_CONTEXT, case["facts"], router=router, decide=rules_engine.evaluate)
         for _ in range(PER_CASE_SAMPLES):
             started = time.perf_counter()
             last_response = handle_request(
-                UNDERWRITING_CONTEXT,
+                ASSISTANT_CONTEXT,
                 case["facts"],
                 router=router,
-                underwrite=uw_engine.evaluate,
+                decide=rules_engine.evaluate,
                 simulated_ms={k: 0.0 for k in SIMULATED_MS},
             )
             total_ms = (time.perf_counter() - started) * 1000
@@ -124,7 +125,7 @@ def suite_underwriting(uw_engine) -> dict:
             total_samples.append(total_ms)
 
         outcome = last_response["outcome"]
-        uw_pass = matches_underwriting(outcome, case["expected"])
+        rules_pass = matches_decision(outcome, case["expected"])
         route_ok = last_response["route"]["executionMode"] == "DETERMINISTIC"
         rows.append(
             {
@@ -138,7 +139,7 @@ def suite_underwriting(uw_engine) -> dict:
                     "reasonCodes": outcome.get("reasonCodes"),
                     "evidenceRequired": outcome.get("evidenceRequired"),
                 },
-                "pass": uw_pass and route_ok,
+                "pass": rules_pass and route_ok,
                 "latencyMs": {
                     "routerP95": round(percentile(router_samples, 0.95), 4),
                     "rulesP95": round(percentile(rules_samples, 0.95), 4),
@@ -149,8 +150,8 @@ def suite_underwriting(uw_engine) -> dict:
         )
     passed_count = sum(1 for row in rows if row["pass"])
     return {
-        "name": "underwriting_via_router",
-        "description": "Golden route DETERMINISTIC then ZEN term-life rules (release gate).",
+        "name": SUITE_RULES,
+        "description": "Lane B DETERMINISTIC, then ZEN assistant-turn rules (release gate).",
         "engine": "ZEN + release gate",
         "cases": rows,
         "summary": {
@@ -167,9 +168,9 @@ def suite_journeys() -> dict:
     oracle = json.loads(JOURNEY_ORACLE.read_text(encoding="utf-8"))
     sim_config = oracle.get("simulatedLatencyMs") or {}
     simulated = {
-        "APIM_DIRECT": float(sim_config.get("APIM_DIRECT", SIMULATED_MS["APIM_DIRECT"])),
         "AGENTIC": float(sim_config.get("AGENTIC", SIMULATED_MS["AGENTIC"])),
         "AGENTIC_RULES_FOLLOWUP": float(sim_config.get("AGENTIC_after_gather", SIMULATED_MS["AGENTIC_RULES_FOLLOWUP"])),
+        "APIM_DIRECT": float(sim_config.get("APIM_DIRECT", SIMULATED_MS["APIM_DIRECT"])),
     }
     uw = load_zen_release_gate()
     router = load_execution_router()
@@ -179,14 +180,14 @@ def suite_journeys() -> dict:
         last = None
         facts = case.get("facts")
         for _ in range(WARMUP):
-            handle_request(case["context"], facts, router=router, underwrite=uw.evaluate, simulated_ms=simulated)
+            handle_request(case["context"], facts, router=router, decide=uw.evaluate, simulated_ms=simulated)
         for _ in range(PER_CASE_SAMPLES):
             started = time.perf_counter()
             last = handle_request(
                 case["context"],
                 facts,
                 router=router,
-                underwrite=uw.evaluate,
+                decide=uw.evaluate,
                 simulated_ms=simulated,
             )
             wall_ms = (time.perf_counter() - started) * 1000
@@ -232,12 +233,13 @@ def suite_journeys() -> dict:
         mode = row["executionMode"]
         by_mode.setdefault(mode, []).append(row["latencyMs"]["totalProjectedP95"])
     mode_summary = {
-        mode: {"cases": len(values), "projectedP95MaxMs": round(max(values), 2)}
-        for mode, values in by_mode.items()
+        mode: {"cases": len(by_mode[mode]), "projectedP95MaxMs": round(max(by_mode[mode]), 2)}
+        for mode in ("AGENTIC", "DETERMINISTIC", "APIM_DIRECT")
+        if mode in by_mode
     }
     return {
         "name": "agentic_architecture_journeys",
-        "description": "Router plus path: deterministic rules, simulated APIM, or agent with optional rules follow-up.",
+        "description": "Router plus path, in lane order: Lane A agent, Lane B rules, or Lane C direct API through APIM.",
         "simulatedLatencyMs": simulated,
         "cases": rows,
         "summary": {
@@ -257,20 +259,20 @@ def build_performance_report() -> dict:
         "architecture": {
             "pattern": "Agentic AI with golden-rules router",
             "paths": {
-                "AGENTIC": "Orchestrator LLM plus tools (simulated overhead in POC)",
-                "DETERMINISTIC": "Versioned rules engine (ZEN, measured)",
-                "APIM_DIRECT": "REST via API Management (simulated latency in POC)",
+                "AGENTIC": "Lane A Agentic: assistant orchestrator (simulated overhead in POC)",
+                "DETERMINISTIC": "Lane B Deterministic: versioned rules (ZEN, measured)",
+                "APIM_DIRECT": "Lane C Direct API call through APIM (simulated latency in POC)",
             },
         },
         "methodology": {
             "warmupPerCase": WARMUP,
             "samplesPerCase": PER_CASE_SAMPLES,
-            "underwritingContext": UNDERWRITING_CONTEXT,
+            "assistantContext": ASSISTANT_CONTEXT,
             "note": "totalProjectedMs adds documented simulation for agent and APIM paths; rules and router are measured.",
         },
         "suites": [
             suite_routing(router),
-            suite_underwriting(uw),
+            suite_assistant(uw),
             suite_journeys(),
         ],
     }
@@ -283,7 +285,40 @@ def _md_table(headers, rows) -> str:
     return "\n".join(lines)
 
 
-def format_markdown(report: dict) -> str:
+def _selection_markdown(selection: dict) -> list:
+    lines = [
+        "## Tool selection",
+        "",
+        "Scorecard: ZEN as the runtime, GoRules BRMS for business-owned authoring and approvals. "
+        "Strong fit scores 2, partial fit scores 1, weak fit scores 0.",
+        "",
+        selection["priority"],
+        "",
+        selection["recommendation"],
+        "",
+    ]
+    headers = ["Criterion"] + [option["label"] for option in selection["options"]]
+    rows = [
+        [name] + [option["fits"][name] for option in selection["options"]]
+        for name in selection["criteria"]
+    ]
+    rows.append(
+        ["Score"] + [f"{option['score']}/{selection['maxScore']}" for option in selection["options"]]
+    )
+    rows.append(
+        ["Rank"] + [str(option["rank"]) for option in selection["options"]]
+    )
+    lines.append(_md_table(headers, rows))
+    lines.append("")
+    lines.append("Evidence")
+    lines.append("")
+    for option in selection["options"]:
+        lines.append(f"- **{option['label']}** ({option['licenceLabel']}, cost {option['costLabel']}): {option['evidence']}")
+    lines.append("")
+    return lines
+
+
+def format_markdown(report: dict, selection: dict | None = None) -> str:
     lines = [
         "# Performance and evaluation report",
         "",
@@ -322,7 +357,7 @@ def format_markdown(report: dict) -> str:
                 f"Router latency: median p50 **{summary['routerP50MedianMs']} ms**, "
                 f"max p95 **{summary['routerP95MaxMs']} ms**."
             )
-        elif suite["name"] == "underwriting_via_router":
+        elif suite["name"] == SUITE_RULES:
             lines.append(
                 f"End-to-end (router + rules, no simulation): max p95 **{summary['totalP95MaxMs']} ms**, "
                 f"rules-only max p95 **{summary['rulesP95MaxMs']} ms**."
@@ -346,7 +381,7 @@ def format_markdown(report: dict) -> str:
                 ]
                 for row in suite["cases"]
             ]
-        elif suite["name"] == "underwriting_via_router":
+        elif suite["name"] == SUITE_RULES:
             headers = ["Case", "Pass", "Decision", "Reason", "Router p95", "Rules p95", "Total p95"]
             table = [
                 [
@@ -384,10 +419,50 @@ def format_markdown(report: dict) -> str:
             ]
         lines.append(_md_table(headers, table))
         lines.append("")
+    if selection:
+        lines.extend(_selection_markdown(selection))
     return "\n".join(lines)
 
 
-def format_html(report: dict) -> str:
+def _selection_html(selection: dict, escape) -> str:
+    parts = [
+        "<h2>Tool selection</h2>",
+        "<p>Scorecard: ZEN as the runtime, GoRules BRMS for business-owned authoring and approvals. "
+        "Strong fit scores 2, partial fit scores 1, weak fit scores 0.</p>",
+        f"<p>{escape(selection['priority'])}</p>",
+        f"<p>{escape(selection['recommendation'])}</p>",
+        "<table><thead><tr><th>Criterion</th>",
+    ]
+    for option in selection["options"]:
+        parts.append(f"<th>{escape(option['label'])}</th>")
+    parts.append("</tr></thead><tbody>")
+    for name in selection["criteria"]:
+        parts.append("<tr><td>" + escape(name) + "</td>")
+        for option in selection["options"]:
+            fit = option["fits"][name]
+            css = "pass" if fit == "strong" else ""
+            if fit == "weak":
+                css = "fail"
+            parts.append(f'<td class="{css}">{escape(fit)}</td>' if css else f"<td>{escape(fit)}</td>")
+        parts.append("</tr>")
+    parts.append("<tr><td>Score</td>")
+    for option in selection["options"]:
+        parts.append(f"<td>{option['score']}/{selection['maxScore']}</td>")
+    parts.append("</tr><tr><td>Rank</td>")
+    for option in selection["options"]:
+        parts.append(f"<td>{option['rank']}</td>")
+    parts.append("</tr></tbody></table><ul>")
+    for option in selection["options"]:
+        parts.append(
+            f"<li><strong>{escape(option['label'])}</strong> "
+            f"({escape(option['licenceLabel'])}, cost {escape(option['costLabel'])}): "
+            f"{escape(option['evidence'])}</li>"
+        )
+    parts.append("</ul>")
+    return "".join(parts)
+
+
+def format_html(report: dict, selection: dict | None = None) -> str:
     import html as html_lib
 
     def cell(value, ok: bool | None = None) -> str:
@@ -440,7 +515,7 @@ def format_html(report: dict) -> str:
                     + cell(row["latencyMs"]["p95"])
                     + "</tr>"
                 )
-        elif suite["name"] == "underwriting_via_router":
+        elif suite["name"] == SUITE_RULES:
             headers = ["Case", "Pass", "Decision", "Reason", "Router p95", "Rules p95", "Total p95"]
             parts.append("".join(f"<th>{html_lib.escape(h)}</th>" for h in headers))
             parts.append("</tr></thead><tbody>")
@@ -475,17 +550,26 @@ def format_html(report: dict) -> str:
                 )
         parts.append("</tbody></table>")
 
+    if selection:
+        parts.append(_selection_html(selection, html_lib.escape))
     parts.append("</body></html>")
     return "".join(parts)
 
 
-def write_performance_artifacts(report: dict | None = None) -> dict:
+def write_performance_artifacts(report: dict | None = None, selection: dict | None = None) -> dict:
     report = report or build_performance_report()
+    if selection is None:
+        saved = EVAL_DIR / "report.json"
+        if saved.exists():
+            selection = json.loads(saved.read_text(encoding="utf-8")).get("selection")
     EVAL_DIR.mkdir(parents=True, exist_ok=True)
     json_path = EVAL_DIR / "performance_report.json"
     md_path = EVAL_DIR / "performance_report.md"
     html_path = EVAL_DIR / "performance_report.html"
-    json_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    md_path.write_text(format_markdown(report) + "\n", encoding="utf-8")
-    html_path.write_text(format_html(report), encoding="utf-8")
+    payload = dict(report)
+    if selection:
+        payload["selection"] = selection
+    json_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    md_path.write_text(format_markdown(report, selection) + "\n", encoding="utf-8")
+    html_path.write_text(format_html(report, selection), encoding="utf-8")
     return {"json": json_path, "markdown": md_path, "html": html_path, "report": report}

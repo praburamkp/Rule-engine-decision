@@ -1,1 +1,1 @@
-"""Term-life underwriting bake-off for an insurance agent tool."""
+"""Assistant chat and performance-management rules bake-off."""

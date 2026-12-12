@@ -6,10 +6,10 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-YAML_PATH = ROOT / "rules" / "uw_term_life.yaml"
+YAML_PATH = ROOT / "rules" / "assistant_performance.yaml"
 ROUTER_PATH = ROOT / "rules" / "execution_router.yaml"
-JDM_PATH = ROOT / "rules" / "uw_term_life.jdm.json"
-DRL_PATH = ROOT / "rules" / "uw_term_life.drl"
+JDM_PATH = ROOT / "rules" / "assistant_performance.jdm.json"
+DRL_PATH = ROOT / "rules" / "assistant_performance.drl"
 YAML_RELEASE = ROOT / "rules" / "releases" / "yaml.json"
 ZEN_RELEASE = ROOT / "rules" / "releases" / "zen.json"
 ORACLE_PATH = ROOT / "oracle" / "cases.json"
@@ -107,7 +107,7 @@ class YamlRules:
 
 
 class YamlRoutingRules(YamlRules):
-    """Golden rules that route to AGENTIC, DETERMINISTIC, or APIM_DIRECT."""
+    """Golden rules that route to Lane A AGENTIC, Lane B DETERMINISTIC, or Lane C APIM_DIRECT."""
 
     def evaluate(self, context: dict) -> dict:
         for rule in self._rules:
@@ -151,7 +151,7 @@ class ReleaseGate:
             raise ApprovalError("artifact hash is not the approved release")
         if release.get("version") != inner.version:
             raise ApprovalError("release version does not match the ruleset")
-        if release.get("ruleset") != "uw-term-life":
+        if release.get("ruleset") != "assistant-performance":
             raise ApprovalError("release ruleset mismatch")
         if not release.get("approver") or not release.get("approvedAt"):
             raise ApprovalError("approver and approvedAt are required")

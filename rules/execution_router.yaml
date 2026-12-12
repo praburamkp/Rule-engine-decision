@@ -1,55 +1,12 @@
-# Golden rules: choose execution path before any LLM or downstream API.
-# AGENTIC = orchestrator agent (gather context, explain, then tools).
-# DETERMINISTIC = versioned rules engine only (regulated STP).
-# APIM_DIRECT = straight-through REST via API Management (read/model APIs).
+# Golden rules: choose one lane before any model or downstream API.
+# Lane A AGENTIC = assistant orchestrator (gather context, then tools).
+# Lane B DETERMINISTIC = versioned rules for a governed assistant or performance decision.
+# Lane C APIM_DIRECT = direct API call through APIM (knowledge search or performance metrics).
+# Lanes are listed A, then B, then C. The Lane A catch-all stays last.
 ruleset: execution-router
 version: "1.0.0"
 hitPolicy: first
 rules:
-  - id: apim-read-only-servicing
-    when:
-      domain: {eq: servicing}
-      intent: {notIn: [complaint_escalation, coverage_dispute]}
-      regulatedDecision: {eq: false}
-      dataCompleteness: {eq: complete}
-    then:
-      executionMode: APIM_DIRECT
-      reasonCode: GOLDEN_READ_API
-      apimOperation: policy-servicing-v1
-
-  - id: apim-partner-quote
-    when:
-      domain: {eq: quote}
-      channel: {eq: api_partner}
-      dataCompleteness: {eq: complete}
-      regulatedDecision: {eq: false}
-    then:
-      executionMode: APIM_DIRECT
-      reasonCode: GOLDEN_PARTNER_QUOTE
-      apimOperation: product-pricing-v2
-
-  - id: deterministic-regulated-complete
-    when:
-      regulatedDecision: {eq: true}
-      dataCompleteness: {eq: complete}
-      domain: {eq: underwriting}
-    then:
-      executionMode: DETERMINISTIC
-      reasonCode: GOLDEN_STP_RULES
-      apimOperation: ""
-
-  - id: deterministic-claims-stp
-    when:
-      domain: {eq: claims}
-      regulatedDecision: {eq: true}
-      dataCompleteness: {eq: complete}
-      claimAmount: {lte: 5000}
-      fraudSignal: {eq: false}
-    then:
-      executionMode: DETERMINISTIC
-      reasonCode: GOLDEN_CLAIMS_STP
-      apimOperation: ""
-
   - id: agentic-regulated-incomplete
     when:
       regulatedDecision: {eq: true}
@@ -59,23 +16,67 @@ rules:
       reasonCode: GOLDEN_GATHER_THEN_RULES
       apimOperation: ""
 
-  - id: agentic-claims-investigation
+  - id: agentic-performance-anomaly
     when:
-      domain: {eq: claims}
-      fraudSignal: {eq: true}
+      domain: {eq: performance}
+      anomalySignal: {eq: true}
     then:
       executionMode: AGENTIC
-      reasonCode: GOLDEN_FRAUD_AGENT
+      reasonCode: GOLDEN_ANOMALY_AGENT
       apimOperation: ""
 
-  - id: agentic-complex-servicing
+  - id: agentic-assistant-escalation
     when:
-      domain: {eq: servicing}
-      intent: {eq: complaint_escalation}
+      domain: {eq: assistant}
+      intent: {eq: escalation}
     then:
       executionMode: AGENTIC
-      reasonCode: GOLDEN_HUMAN_COMPLEX
+      reasonCode: GOLDEN_ESCALATION
       apimOperation: ""
+
+  - id: deterministic-assistant-complete
+    when:
+      regulatedDecision: {eq: true}
+      dataCompleteness: {eq: complete}
+      domain: {eq: assistant}
+    then:
+      executionMode: DETERMINISTIC
+      reasonCode: GOLDEN_ASSISTANT_RULES
+      apimOperation: ""
+
+  - id: deterministic-performance-stp
+    when:
+      domain: {eq: performance}
+      regulatedDecision: {eq: true}
+      dataCompleteness: {eq: complete}
+      budgetUnits: {lte: 5000}
+      anomalySignal: {eq: false}
+    then:
+      executionMode: DETERMINISTIC
+      reasonCode: GOLDEN_PERFORMANCE_STP
+      apimOperation: ""
+
+  - id: direct-assistant-knowledge
+    when:
+      domain: {eq: assistant}
+      intent: {notIn: [escalation, governed_turn]}
+      regulatedDecision: {eq: false}
+      dataCompleteness: {eq: complete}
+    then:
+      executionMode: APIM_DIRECT
+      reasonCode: GOLDEN_KNOWLEDGE_API
+      apimOperation: knowledge-search-v1
+
+  - id: direct-performance-metrics
+    when:
+      domain: {eq: performance}
+      channel: {eq: api_partner}
+      dataCompleteness: {eq: complete}
+      regulatedDecision: {eq: false}
+    then:
+      executionMode: APIM_DIRECT
+      reasonCode: GOLDEN_PERFORMANCE_API
+      apimOperation: performance-metrics-v2
 
   - id: agentic-default
     when: {}

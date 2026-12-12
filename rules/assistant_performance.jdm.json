@@ -1,0 +1,181 @@
+{
+  "x-ruleset": "assistant-performance",
+  "x-version": "1.3.0",
+  "nodes": [
+    {
+      "id": "input",
+      "type": "inputNode",
+      "position": { "x": 0, "y": 0 },
+      "name": "Request"
+    },
+    {
+      "id": "decide",
+      "type": "decisionTableNode",
+      "position": { "x": 280, "y": 0 },
+      "name": "Assistant turn performance",
+      "content": {
+        "hitPolicy": "first",
+        "passThrough": false,
+        "inputField": null,
+        "outputPath": null,
+        "executionMode": "single",
+        "inputs": [
+          { "id": "responseMs", "name": "Response ms", "field": "responseMs" },
+          { "id": "piiDetected", "name": "PII detected", "field": "piiDetected" },
+          { "id": "riskScore", "name": "Risk score", "field": "riskScore" },
+          { "id": "region", "name": "Region", "field": "region" },
+          { "id": "tokenCount", "name": "Token count", "field": "tokenCount" },
+          { "id": "intentClass", "name": "Intent class", "field": "intentClass" },
+          { "id": "sensitivity", "name": "Sensitivity", "field": "sensitivity" }
+        ],
+        "outputs": [
+          { "id": "decision", "name": "Decision", "field": "decision" },
+          { "id": "reasonCode", "name": "Reason code", "field": "reasonCode" },
+          { "id": "evidence", "name": "Evidence", "field": "evidence" }
+        ],
+        "rules": [
+          {
+            "_id": "latency-hard-stop",
+            "responseMs": "> 8000",
+            "piiDetected": "",
+            "riskScore": "",
+            "region": "",
+            "tokenCount": "",
+            "intentClass": "",
+            "sensitivity": "",
+            "decision": "\"Decline\"",
+            "reasonCode": "\"LATENCY_HARD_STOP\"",
+            "evidence": "\"\""
+          },
+          {
+            "_id": "latency-over-target",
+            "responseMs": "> 2500",
+            "piiDetected": "",
+            "riskScore": "",
+            "region": "",
+            "tokenCount": "",
+            "intentClass": "",
+            "sensitivity": "",
+            "decision": "\"Refer\"",
+            "reasonCode": "\"LATENCY_OVER_TARGET\"",
+            "evidence": "\"\""
+          },
+          {
+            "_id": "region",
+            "responseMs": "",
+            "piiDetected": "",
+            "riskScore": "",
+            "region": "not in [\"SG\", \"MY\"]",
+            "tokenCount": "",
+            "intentClass": "",
+            "sensitivity": "",
+            "decision": "\"Refer\"",
+            "reasonCode": "\"REGION\"",
+            "evidence": "\"\""
+          },
+          {
+            "_id": "sensitive-content",
+            "responseMs": "",
+            "piiDetected": "",
+            "riskScore": "",
+            "region": "",
+            "tokenCount": "",
+            "intentClass": "",
+            "sensitivity": "== \"material\"",
+            "decision": "\"Refer\"",
+            "reasonCode": "\"SENSITIVE_CONTENT\"",
+            "evidence": "\"\""
+          },
+          {
+            "_id": "risk-block",
+            "responseMs": "",
+            "piiDetected": "true",
+            "riskScore": ">= 80",
+            "region": "",
+            "tokenCount": "",
+            "intentClass": "",
+            "sensitivity": "",
+            "decision": "\"Decline\"",
+            "reasonCode": "\"RISK_BLOCK\"",
+            "evidence": "\"\""
+          },
+          {
+            "_id": "risk-review",
+            "responseMs": "",
+            "piiDetected": "true",
+            "riskScore": ">= 60",
+            "region": "",
+            "tokenCount": "",
+            "intentClass": "",
+            "sensitivity": "",
+            "decision": "\"Refer\"",
+            "reasonCode": "\"RISK_REVIEW\"",
+            "evidence": "\"\""
+          },
+          {
+            "_id": "token-budget",
+            "responseMs": "",
+            "piiDetected": "",
+            "riskScore": "",
+            "region": "",
+            "tokenCount": "> 8000",
+            "intentClass": "",
+            "sensitivity": "",
+            "decision": "\"Refer\"",
+            "reasonCode": "\"TOKEN_BUDGET\"",
+            "evidence": "\"\""
+          },
+          {
+            "_id": "complex-intent",
+            "responseMs": "",
+            "piiDetected": "",
+            "riskScore": "",
+            "region": "",
+            "tokenCount": "> 2000",
+            "intentClass": "== 4",
+            "sensitivity": "",
+            "decision": "\"Refer\"",
+            "reasonCode": "\"COMPLEX_INTENT\"",
+            "evidence": "\"\""
+          },
+          {
+            "_id": "allow-clean",
+            "responseMs": "<= 2500",
+            "piiDetected": "false",
+            "riskScore": "< 60",
+            "region": "",
+            "tokenCount": "<= 2000",
+            "intentClass": "",
+            "sensitivity": "",
+            "decision": "\"Accept\"",
+            "reasonCode": "\"ALLOW_CLEAN\"",
+            "evidence": "\"\""
+          },
+          {
+            "_id": "allow-with-trace",
+            "responseMs": "",
+            "piiDetected": "",
+            "riskScore": "",
+            "region": "",
+            "tokenCount": "",
+            "intentClass": "",
+            "sensitivity": "",
+            "decision": "\"Accept\"",
+            "reasonCode": "\"ALLOW_WITH_TRACE\"",
+            "evidence": "\"EVAL_TRACE\""
+          }
+        ]
+      }
+    },
+    {
+      "id": "output",
+      "type": "outputNode",
+      "position": { "x": 620, "y": 0 },
+      "name": "Response"
+    }
+  ],
+  "edges": [
+    { "id": "e1", "sourceId": "input", "targetId": "decide", "type": "edge" },
+    { "id": "e2", "sourceId": "decide", "targetId": "output", "type": "edge" }
+  ]
+}

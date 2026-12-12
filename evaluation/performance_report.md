@@ -1,6 +1,6 @@
 # Performance and evaluation report
 
-Generated: `2026-12-12T07:27:24.898129+00:00`
+Generated: `2026-12-12T08:11:03.230549+00:00`
 
 ## Architecture
 
@@ -8,76 +8,108 @@ Agentic AI with golden-rules router
 
 | Path | Role |
 | --- | --- |
-| **AGENTIC** | Orchestrator LLM plus tools (simulated overhead in POC) |
-| **DETERMINISTIC** | Versioned rules engine (ZEN, measured) |
-| **APIM_DIRECT** | REST via API Management (simulated latency in POC) |
+| **AGENTIC** | Lane A Agentic: assistant orchestrator (simulated overhead in POC) |
+| **DETERMINISTIC** | Lane B Deterministic: versioned rules (ZEN, measured) |
+| **APIM_DIRECT** | Lane C Direct API call through APIM (simulated latency in POC) |
 
 Methodology: 10 warmup and 50 timed samples per case. totalProjectedMs adds documented simulation for agent and APIM paths; rules and router are measured.
 
 ## golden_execution_routing
 
-Router chooses AGENTIC, DETERMINISTIC, or APIM_DIRECT before LLM or APIM.
+Router chooses Lane A AGENTIC, Lane B DETERMINISTIC, or Lane C APIM_DIRECT before a model or APIM call.
 
 **Summary:** 8/8 passed (100% pass rate).
-Router latency: median p50 **0.0126 ms**, max p95 **0.0307 ms**.
+Router latency: median p50 **0.0239 ms**, max p95 **0.0583 ms**.
 
 | Case | Pass | Mode | Reason | p50 ms | p95 ms |
 | --- | --- | --- | --- | --- | --- |
-| rt-01-servicing-read | yes | APIM_DIRECT | GOLDEN_READ_API | 0.0078 | 0.0082 |
-| rt-02-partner-quote | yes | APIM_DIRECT | GOLDEN_PARTNER_QUOTE | 0.0091 | 0.0307 |
-| rt-03-uw-deterministic | yes | DETERMINISTIC | GOLDEN_STP_RULES | 0.0094 | 0.0097 |
-| rt-04-claims-stp | yes | DETERMINISTIC | GOLDEN_CLAIMS_STP | 0.0147 | 0.0152 |
-| rt-05-partial-uw-agentic | yes | AGENTIC | GOLDEN_GATHER_THEN_RULES | 0.012 | 0.0123 |
-| rt-06-fraud-agentic | yes | AGENTIC | GOLDEN_FRAUD_AGENT | 0.0183 | 0.0187 |
-| rt-07-complaint-agentic | yes | AGENTIC | GOLDEN_HUMAN_COMPLEX | 0.0148 | 0.0152 |
-| rt-08-default-agentic | yes | AGENTIC | GOLDEN_DEFAULT_AGENT | 0.0132 | 0.0135 |
+| rt-01-knowledge-read | yes | APIM_DIRECT | GOLDEN_KNOWLEDGE_API | 0.0258 | 0.0583 |
+| rt-02-performance-metrics | yes | APIM_DIRECT | GOLDEN_PERFORMANCE_API | 0.0281 | 0.0289 |
+| rt-03-assistant-deterministic | yes | DETERMINISTIC | GOLDEN_ASSISTANT_RULES | 0.022 | 0.0225 |
+| rt-04-performance-stp | yes | DETERMINISTIC | GOLDEN_PERFORMANCE_STP | 0.0316 | 0.032 |
+| rt-05-partial-assistant-agentic | yes | AGENTIC | GOLDEN_GATHER_THEN_RULES | 0.0102 | 0.0104 |
+| rt-06-anomaly-agentic | yes | AGENTIC | GOLDEN_ANOMALY_AGENT | 0.0144 | 0.0147 |
+| rt-07-escalation-agentic | yes | AGENTIC | GOLDEN_ESCALATION | 0.015 | 0.0152 |
+| rt-08-default-agentic | yes | AGENTIC | GOLDEN_DEFAULT_AGENT | 0.0311 | 0.0314 |
 
-## underwriting_via_router
+## assistant_via_router
 
-Golden route DETERMINISTIC then ZEN term-life rules (release gate).
+Lane B DETERMINISTIC, then ZEN assistant-turn rules (release gate).
 
 **Summary:** 20/20 passed (100% pass rate).
-End-to-end (router + rules, no simulation): max p95 **1.031 ms**, rules-only max p95 **0.9236 ms**.
+End-to-end (router + rules, no simulation): max p95 **70.1216 ms**, rules-only max p95 **70.0174 ms**.
 
 | Case | Pass | Decision | Reason | Router p95 | Rules p95 | Total p95 |
 | --- | --- | --- | --- | --- | --- | --- |
-| 01-stp-clean-sg | yes | Accept | STP_CLEAN | 0.0213 | 0.5651 | 0.5952 |
-| 02-age-under-18 | yes | Decline | AGE_OUT_OF_RANGE | 0.0426 | 0.7977 | 0.8313 |
-| 03-age-over-65 | yes | Decline | AGE_OUT_OF_RANGE | 0.0547 | 0.8504 | 0.9183 |
-| 04-jurisdiction | yes | Refer | JURISDICTION | 0.0417 | 0.9236 | 0.9762 |
-| 05-medical-disclosure | yes | Refer | MEDICAL_DISCLOSURE | 0.0284 | 0.722 | 0.8183 |
-| 06-health-decline | yes | Decline | HEALTH_DECLINE | 0.0341 | 0.5578 | 0.6047 |
-| 07-health-review | yes | Refer | HEALTH_REVIEW | 0.0216 | 0.453 | 0.4869 |
-| 08-high-sum | yes | Refer | HIGH_SUM_ASSURED | 0.04 | 0.8056 | 0.8542 |
-| 09-occupation | yes | Refer | OCCUPATION | 0.0306 | 0.511 | 0.552 |
-| 10-accept-with-evidence | yes | Accept | STP_WITH_EVIDENCE | 0.0239 | 0.4521 | 0.4931 |
-| 11-age-18-inclusive | yes | Accept | STP_CLEAN | 0.0214 | 0.4512 | 0.4821 |
-| 12-age-65-needs-evidence | yes | Accept | STP_WITH_EVIDENCE | 0.0212 | 0.4765 | 0.5183 |
-| 13-clean-upper-bounds | yes | Accept | STP_CLEAN | 0.048 | 0.6898 | 0.7835 |
-| 14-bmi-30-nonsmoker | yes | Accept | STP_WITH_EVIDENCE | 0.034 | 0.6335 | 0.6849 |
-| 15-bmi-30-smoker | yes | Refer | HEALTH_REVIEW | 0.022 | 0.4697 | 0.5089 |
-| 16-bmi-35-smoker | yes | Decline | HEALTH_DECLINE | 0.0205 | 0.4623 | 0.4922 |
-| 17-bmi-34-9-smoker | yes | Refer | HEALTH_REVIEW | 0.0374 | 0.6908 | 0.7484 |
-| 18-sum-1000000-exact | yes | Accept | STP_WITH_EVIDENCE | 0.0403 | 0.6573 | 0.7143 |
-| 19-sum-1000001 | yes | Refer | HIGH_SUM_ASSURED | 0.0519 | 0.9181 | 1.031 |
-| 20-occupation-at-250000 | yes | Accept | STP_CLEAN | 0.0484 | 0.5807 | 0.6375 |
+| 01-allow-clean-sg | yes | Accept | ALLOW_CLEAN | 0.0724 | 0.8142 | 0.9218 |
+| 02-latency-hard-stop | yes | Decline | LATENCY_HARD_STOP | 0.0709 | 1.2137 | 1.3175 |
+| 03-latency-over-target | yes | Refer | LATENCY_OVER_TARGET | 0.0461 | 0.9561 | 1.0414 |
+| 04-region | yes | Refer | REGION | 0.0579 | 1.0723 | 1.1407 |
+| 05-sensitive-content | yes | Refer | SENSITIVE_CONTENT | 0.0414 | 0.6147 | 0.6961 |
+| 06-risk-block | yes | Decline | RISK_BLOCK | 0.0406 | 0.6843 | 0.7691 |
+| 07-risk-review | yes | Refer | RISK_REVIEW | 0.0342 | 0.8511 | 0.901 |
+| 08-token-budget | yes | Refer | TOKEN_BUDGET | 0.085 | 2.0096 | 2.0666 |
+| 09-complex-intent | yes | Refer | COMPLEX_INTENT | 0.0413 | 0.7452 | 0.9814 |
+| 10-allow-with-trace | yes | Accept | ALLOW_WITH_TRACE | 0.0479 | 0.879 | 1.0765 |
+| 11-target-inclusive | yes | Accept | ALLOW_CLEAN | 0.0673 | 1.9146 | 1.9933 |
+| 12-just-over-target | yes | Refer | LATENCY_OVER_TARGET | 0.0612 | 0.829 | 0.9105 |
+| 13-hard-stop-boundary | yes | Refer | LATENCY_OVER_TARGET | 0.0397 | 0.6768 | 0.8037 |
+| 14-risk-60-no-pii | yes | Accept | ALLOW_WITH_TRACE | 0.0361 | 0.8353 | 1.323 |
+| 15-risk-60-pii | yes | Refer | RISK_REVIEW | 0.0375 | 0.6954 | 0.7655 |
+| 16-risk-80-pii | yes | Decline | RISK_BLOCK | 0.0537 | 0.7825 | 0.9308 |
+| 17-risk-79-pii | yes | Refer | RISK_REVIEW | 0.0831 | 6.6529 | 6.7511 |
+| 18-tokens-8000-exact | yes | Accept | ALLOW_WITH_TRACE | 0.0835 | 70.0174 | 70.1216 |
+| 19-tokens-8001 | yes | Refer | TOKEN_BUDGET | 0.0848 | 2.3449 | 2.4333 |
+| 20-intent-at-2000 | yes | Accept | ALLOW_CLEAN | 0.0686 | 1.1475 | 1.2812 |
 
 ## agentic_architecture_journeys
 
-Router plus path: deterministic rules, simulated APIM, or agent with optional rules follow-up.
+Router plus path, in lane order: Lane A agent, Lane B rules, or Lane C direct API through APIM.
 
 **Summary:** 5/5 passed (100% pass rate).
 
 Projected latency by execution mode (includes simulation where applicable):
-- **DETERMINISTIC**: 2 case(s), max projected p95 **1.22 ms**
-- **AGENTIC**: 1 case(s), max projected p95 **145.97 ms**
-- **APIM_DIRECT**: 2 case(s), max projected p95 **45.01 ms**
+- **AGENTIC**: 1 case(s), max projected p95 **150.06 ms**
+- **DETERMINISTIC**: 2 case(s), max projected p95 **2.83 ms**
+- **APIM_DIRECT**: 2 case(s), max projected p95 **45.07 ms**
 
 | Case | Pass | Mode | Decision | Measured p95 | Projected p95 | Simulated path ms |
 | --- | --- | --- | --- | --- | --- | --- |
-| jy-01-uw-stp-clean | yes | DETERMINISTIC | Accept | 1.2168 | 1.2168 | 0.0 |
-| jy-02-uw-refer-rules | yes | DETERMINISTIC | Refer | 0.8694 | 0.8694 | 0.0 |
-| jy-03-uw-partial-agent-then-rules | yes | AGENTIC | Accept | 0.9697 | 145.9697 | 145.0 |
-| jy-04-policy-status-apim | yes | APIM_DIRECT | OK | 0.0083 | 45.0083 | 45.0 |
-| jy-05-partner-quote-apim | yes | APIM_DIRECT | OK | 0.0148 | 45.0148 | 45.0 |
+| jy-01-assistant-allow-clean | yes | DETERMINISTIC | Accept | 2.8287 | 2.8287 | 0.0 |
+| jy-02-assistant-risk-review | yes | DETERMINISTIC | Refer | 2.7473 | 2.7473 | 0.0 |
+| jy-03-partial-assistant-then-rules | yes | AGENTIC | Accept | 5.0649 | 150.0649 | 145.0 |
+| jy-04-knowledge-search | yes | APIM_DIRECT | OK | 0.0672 | 45.0672 | 45.0 |
+| jy-05-performance-metrics | yes | APIM_DIRECT | OK | 0.0453 | 45.0453 | 45.0 |
+
+## Tool selection
+
+Scorecard: ZEN as the runtime, GoRules BRMS for business-owned authoring and approvals. Strong fit scores 2, partial fit scores 1, weak fit scores 0.
+
+A strong fit scores twice a partial fit. A weak fit scores 0.
+
+Use ZEN as the Lane B runtime and keep GoRules decision tables (JDM). GoRules BRMS is the hypothesis for business-owned authoring and approvals. This POC measured the release gate in front of ZEN, not the BRMS screen editor. Keep the Git and CI gate. The YAML rules service remains the comparison for a custom interpreter.
+
+| Criterion | GoRules BRMS (hypothesis) | ZEN Engine alone | YAML rules service | Drools (KIE) |
+| --- | --- | --- | --- | --- |
+| licence | partial | strong | strong | strong |
+| cost | partial | strong | strong | strong |
+| business_editing | partial | partial | partial | weak |
+| git_ci | strong | strong | strong | weak |
+| locale | strong | strong | strong | weak |
+| data_control | strong | weak | weak | weak |
+| rule_testing | strong | strong | strong | weak |
+| reports | strong | partial | partial | weak |
+| workflow | strong | strong | partial | weak |
+| architecture | partial | strong | partial | partial |
+| evidence | strong | strong | strong | weak |
+| latency | strong | strong | strong | weak |
+| Score | 70/82 | 66/82 | 60/82 | 11/82 |
+| Rank | 1 | 2 | 3 | 4 |
+
+Evidence
+
+- **GoRules BRMS (hypothesis)** (Commercial editor, MIT runtime, cost $$): Commercial screen editor was not installed. Evidence is ZEN plus the release gate: JDM hash, approver, 20 answer-key cases, locale probes, and the Git mutant. Business editing stays partial until an underwriter changes a table in the editor.
+- **ZEN Engine alone** (Open source, MIT, cost $): Executed through zen-engine on the JDM decision table. No release gate, so a changed file is live on load.
+- **YAML rules service** (Own build, cost $): Executed in-process. 20 answer-key cases, locale probes, and the latency-mutant Git check. A changed YAML file is live as soon as it is loaded. No business editor.
+- **Drools (KIE)** (Open source, Apache 2.0, cost $): No JDK on PATH. rules/assistant_performance.drl is authored and was not executed. 10 rules are authored in the DRL file.
 

@@ -2,50 +2,51 @@ import copy
 
 
 LOCALE_BASE = {
-    "age": 45,
-    "sumAssured": 400000,
-    "smoker": True,
-    "occupationClass": 2,
-    "disclosure": "none",
+    "responseMs": 800,
+    "tokenCount": 500,
+    "piiDetected": True,
+    "intentClass": 2,
+    "sensitivity": "none",
 }
+
 
 LOCALE_PROBES = [
     {
-        "name": "SG smoker BMI 31 stays on review",
-        "facts": {**LOCALE_BASE, "country": "SG", "bmi": 31},
+        "name": "SG PII risk 65 stays on review",
+        "facts": {**LOCALE_BASE, "region": "SG", "riskScore": 65},
         "decision": "Refer",
-        "reasonCode": "HEALTH_REVIEW",
+        "reasonCode": "RISK_REVIEW",
     },
     {
-        "name": "MY smoker BMI 31 drops below the new threshold",
-        "facts": {**LOCALE_BASE, "country": "MY", "bmi": 31},
+        "name": "MY PII risk 65 drops below the new threshold",
+        "facts": {**LOCALE_BASE, "region": "MY", "riskScore": 65},
         "decision": "Accept",
-        "reasonCode": "STP_WITH_EVIDENCE",
+        "reasonCode": "ALLOW_WITH_TRACE",
     },
     {
-        "name": "MY smoker BMI 32 stays on review",
-        "facts": {**LOCALE_BASE, "country": "MY", "bmi": 32},
+        "name": "MY PII risk 70 stays on review",
+        "facts": {**LOCALE_BASE, "region": "MY", "riskScore": 70},
         "decision": "Refer",
-        "reasonCode": "HEALTH_REVIEW",
+        "reasonCode": "RISK_REVIEW",
     },
 ]
 
 
 def split_yaml_health_review(document: dict) -> dict:
-    """Malaysia smoker BMI refer threshold moves from 30 to 32. Singapore stays at 30."""
+    """Malaysia PII review threshold moves from 60 to 70. Singapore stays at 60."""
     edited = copy.deepcopy(document)
     rules = []
     for rule in edited["rules"]:
-        if rule["id"] != "health-review":
+        if rule["id"] != "risk-review":
             rules.append(rule)
             continue
         singapore = copy.deepcopy(rule)
-        singapore["id"] = "health-review-sg"
-        singapore["when"]["country"] = {"eq": "SG"}
+        singapore["id"] = "risk-review-sg"
+        singapore["when"]["region"] = {"eq": "SG"}
         malaysia = copy.deepcopy(rule)
-        malaysia["id"] = "health-review-my"
-        malaysia["when"]["country"] = {"eq": "MY"}
-        malaysia["when"]["bmi"] = {"gte": 32}
+        malaysia["id"] = "risk-review-my"
+        malaysia["when"]["region"] = {"eq": "MY"}
+        malaysia["when"]["riskScore"] = {"gte": 70}
         rules.extend([singapore, malaysia])
     edited["rules"] = rules
     return edited
@@ -57,16 +58,16 @@ def split_jdm_health_review(document: dict) -> dict:
     table = next(node for node in edited["nodes"] if node["type"] == "decisionTableNode")
     rules = []
     for rule in table["content"]["rules"]:
-        if rule["_id"] != "health-review":
+        if rule["_id"] != "risk-review":
             rules.append(rule)
             continue
         singapore = copy.deepcopy(rule)
-        singapore["_id"] = "health-review-sg"
-        singapore["country"] = '== "SG"'
+        singapore["_id"] = "risk-review-sg"
+        singapore["region"] = '== "SG"'
         malaysia = copy.deepcopy(rule)
-        malaysia["_id"] = "health-review-my"
-        malaysia["country"] = '== "MY"'
-        malaysia["bmi"] = ">= 32"
+        malaysia["_id"] = "risk-review-my"
+        malaysia["region"] = '== "MY"'
+        malaysia["riskScore"] = ">= 70"
         rules.extend([singapore, malaysia])
     table["content"]["rules"] = rules
     return edited
@@ -75,8 +76,8 @@ def split_jdm_health_review(document: dict) -> dict:
 def mutate_age_floor_yaml(document: dict) -> dict:
     edited = copy.deepcopy(document)
     for rule in edited["rules"]:
-        if rule["id"] == "age-under-18":
-            rule["when"]["age"]["lt"] = 10
+        if rule["id"] == "latency-hard-stop":
+            rule["when"]["responseMs"]["gt"] = 20000
     return edited
 
 
@@ -84,6 +85,6 @@ def mutate_age_floor_jdm(document: dict) -> dict:
     edited = copy.deepcopy(document)
     table = next(node for node in edited["nodes"] if node["type"] == "decisionTableNode")
     for rule in table["content"]["rules"]:
-        if rule["_id"] == "age-under-18":
-            rule["age"] = "< 10"
+        if rule["_id"] == "latency-hard-stop":
+            rule["responseMs"] = "> 20000"
     return edited

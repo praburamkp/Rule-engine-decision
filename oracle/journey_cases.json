@@ -1,83 +1,83 @@
 {
-  "description": "End-to-end agentic architecture journeys: golden router then path execution.",
+  "description": "End-to-end journeys: golden router then Lane A agent, Lane B rules, or Lane C direct API through APIM.",
   "version": "1.0.0",
   "simulatedLatencyMs": {
-    "APIM_DIRECT": 45,
     "AGENTIC": 120,
-    "AGENTIC_after_gather": 25
+    "AGENTIC_after_gather": 25,
+    "APIM_DIRECT": 45
   },
   "cases": [
     {
-      "id": "jy-01-uw-stp-clean",
+      "id": "jy-01-assistant-allow-clean",
       "context": {
-        "domain": "underwriting",
-        "intent": "underwrite_decision",
+        "domain": "assistant",
+        "intent": "governed_turn",
         "regulatedDecision": true,
         "dataCompleteness": "complete",
-        "channel": "agent_portal"
+        "channel": "chat"
       },
       "facts": {
-        "age": 35,
-        "sumAssured": 200000,
-        "smoker": false,
-        "bmi": 24,
-        "occupationClass": 1,
-        "country": "SG",
-        "disclosure": "none"
+        "responseMs": 800,
+        "tokenCount": 500,
+        "piiDetected": false,
+        "riskScore": 20,
+        "intentClass": 1,
+        "region": "SG",
+        "sensitivity": "none"
       },
       "expectedRoute": {
         "executionMode": "DETERMINISTIC",
-        "reasonCode": "GOLDEN_STP_RULES"
+        "reasonCode": "GOLDEN_ASSISTANT_RULES"
       },
       "expectedOutcome": {
         "decision": "Accept",
-        "reasonCode": "STP_CLEAN"
+        "reasonCode": "ALLOW_CLEAN"
       }
     },
     {
-      "id": "jy-02-uw-refer-rules",
+      "id": "jy-02-assistant-risk-review",
       "context": {
-        "domain": "underwriting",
-        "intent": "underwrite_decision",
+        "domain": "assistant",
+        "intent": "governed_turn",
         "regulatedDecision": true,
         "dataCompleteness": "complete",
-        "channel": "agent_portal"
+        "channel": "chat"
       },
       "facts": {
-        "age": 45,
-        "sumAssured": 400000,
-        "smoker": true,
-        "bmi": 31,
-        "occupationClass": 2,
-        "country": "SG",
-        "disclosure": "none"
+        "responseMs": 800,
+        "tokenCount": 500,
+        "piiDetected": true,
+        "riskScore": 65,
+        "intentClass": 2,
+        "region": "SG",
+        "sensitivity": "none"
       },
       "expectedRoute": {
         "executionMode": "DETERMINISTIC",
-        "reasonCode": "GOLDEN_STP_RULES"
+        "reasonCode": "GOLDEN_ASSISTANT_RULES"
       },
       "expectedOutcome": {
         "decision": "Refer",
-        "reasonCode": "HEALTH_REVIEW"
+        "reasonCode": "RISK_REVIEW"
       }
     },
     {
-      "id": "jy-03-uw-partial-agent-then-rules",
+      "id": "jy-03-partial-assistant-then-rules",
       "context": {
-        "domain": "underwriting",
-        "intent": "underwrite_decision",
+        "domain": "assistant",
+        "intent": "governed_turn",
         "regulatedDecision": true,
         "dataCompleteness": "partial",
-        "channel": "web"
+        "channel": "chat"
       },
       "facts": {
-        "age": 35,
-        "sumAssured": 200000,
-        "smoker": false,
-        "bmi": 24,
-        "occupationClass": 1,
-        "country": "SG",
-        "disclosure": "none"
+        "responseMs": 800,
+        "tokenCount": 500,
+        "piiDetected": false,
+        "riskScore": 20,
+        "intentClass": 1,
+        "region": "SG",
+        "sensitivity": "none"
       },
       "expectedRoute": {
         "executionMode": "AGENTIC",
@@ -85,48 +85,48 @@
       },
       "expectedOutcome": {
         "decision": "Accept",
-        "reasonCode": "STP_CLEAN"
+        "reasonCode": "ALLOW_CLEAN"
       },
-      "notes": "Agent path simulates gather step then invokes the same underwriting rules."
+      "notes": "Agent path simulates a gather step, then invokes the same assistant rules."
     },
     {
-      "id": "jy-04-policy-status-apim",
+      "id": "jy-04-knowledge-search",
       "context": {
-        "domain": "servicing",
-        "intent": "policy_status",
+        "domain": "assistant",
+        "intent": "knowledge_lookup",
         "regulatedDecision": false,
         "dataCompleteness": "complete",
-        "channel": "web",
-        "policyNumber": "PL-908877"
+        "channel": "chat",
+        "query": "how do I check my policy"
       },
       "expectedRoute": {
         "executionMode": "APIM_DIRECT",
-        "reasonCode": "GOLDEN_READ_API",
-        "apimOperation": "policy-servicing-v1"
+        "reasonCode": "GOLDEN_KNOWLEDGE_API",
+        "apimOperation": "knowledge-search-v1"
       },
       "expectedOutcome": {
         "decision": "OK",
-        "reasonCode": "APIM_POLICY_STATUS"
+        "reasonCode": "KNOWLEDGE_HIT"
       }
     },
     {
-      "id": "jy-05-partner-quote-apim",
+      "id": "jy-05-performance-metrics",
       "context": {
-        "domain": "quote",
-        "intent": "new_business_quote",
+        "domain": "performance",
+        "intent": "metrics_read",
         "regulatedDecision": false,
         "dataCompleteness": "complete",
         "channel": "api_partner",
-        "productCode": "TERM-20"
+        "metricSet": "assistant-latency"
       },
       "expectedRoute": {
         "executionMode": "APIM_DIRECT",
-        "reasonCode": "GOLDEN_PARTNER_QUOTE",
-        "apimOperation": "product-pricing-v2"
+        "reasonCode": "GOLDEN_PERFORMANCE_API",
+        "apimOperation": "performance-metrics-v2"
       },
       "expectedOutcome": {
         "decision": "OK",
-        "reasonCode": "APIM_QUOTE"
+        "reasonCode": "PERFORMANCE_METRICS"
       }
     }
   ]

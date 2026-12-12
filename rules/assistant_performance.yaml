@@ -1,0 +1,90 @@
+# Sample decision table for an assistant turn used by the chat app and
+# performance management. Thresholds are bake-off values: 2.5s target, 8s hard stop.
+ruleset: assistant-performance
+version: "1.3.0"
+hitPolicy: first
+rules:
+  - id: latency-hard-stop
+    when:
+      responseMs: {gt: 8000}
+    then:
+      decision: Decline
+      reasonCode: LATENCY_HARD_STOP
+      evidenceRequired: []
+
+  - id: latency-over-target
+    when:
+      responseMs: {gt: 2500}
+    then:
+      decision: Refer
+      reasonCode: LATENCY_OVER_TARGET
+      evidenceRequired: []
+
+  - id: region
+    when:
+      region: {notIn: [SG, MY]}
+    then:
+      decision: Refer
+      reasonCode: REGION
+      evidenceRequired: []
+
+  - id: sensitive-content
+    when:
+      sensitivity: {eq: material}
+    then:
+      decision: Refer
+      reasonCode: SENSITIVE_CONTENT
+      evidenceRequired: []
+
+  - id: risk-block
+    when:
+      piiDetected: {eq: true}
+      riskScore: {gte: 80}
+    then:
+      decision: Decline
+      reasonCode: RISK_BLOCK
+      evidenceRequired: []
+
+  - id: risk-review
+    when:
+      piiDetected: {eq: true}
+      riskScore: {gte: 60}
+    then:
+      decision: Refer
+      reasonCode: RISK_REVIEW
+      evidenceRequired: []
+
+  - id: token-budget
+    when:
+      tokenCount: {gt: 8000}
+    then:
+      decision: Refer
+      reasonCode: TOKEN_BUDGET
+      evidenceRequired: []
+
+  - id: complex-intent
+    when:
+      intentClass: {eq: 4}
+      tokenCount: {gt: 2000}
+    then:
+      decision: Refer
+      reasonCode: COMPLEX_INTENT
+      evidenceRequired: []
+
+  - id: allow-clean
+    when:
+      responseMs: {lte: 2500}
+      piiDetected: {eq: false}
+      riskScore: {lt: 60}
+      tokenCount: {lte: 2000}
+    then:
+      decision: Accept
+      reasonCode: ALLOW_CLEAN
+      evidenceRequired: []
+
+  - id: allow-with-trace
+    when: {}
+    then:
+      decision: Accept
+      reasonCode: ALLOW_WITH_TRACE
+      evidenceRequired: [EVAL_TRACE]

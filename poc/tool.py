@@ -3,9 +3,11 @@
 from poc.engines import load_zen_release_gate
 
 
-def underwrite_term_life(facts: dict) -> dict:
-    """Return a versioned underwriting decision for term life new business.
+def evaluate_assistant_turn(facts: dict) -> dict:
+    """Return a versioned decision for an assistant turn.
 
-    The release gate refuses to run when the JDM file hash has no approval.
+    Used by the chat app and by performance management when the router
+    selects the deterministic line. The release gate refuses to run when
+    the JDM file hash has no approval.
     """
     return load_zen_release_gate().evaluate(facts)

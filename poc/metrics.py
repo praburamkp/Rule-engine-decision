@@ -12,7 +12,7 @@ def percentile(values, pct: float) -> float:
     return ordered[low] * (1 - weight) + ordered[high] * weight
 
 
-def matches_underwriting(actual: dict, expected: dict) -> bool:
+def matches_decision(actual: dict, expected: dict) -> bool:
     return (
         actual.get("decision") == expected["decision"]
         and actual.get("reasonCodes") == [expected["reasonCode"]]

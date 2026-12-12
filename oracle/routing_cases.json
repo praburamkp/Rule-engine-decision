@@ -3,75 +3,75 @@
   "version": "1.0.0",
   "cases": [
     {
-      "id": "rt-01-servicing-read",
+      "id": "rt-01-knowledge-read",
       "context": {
-        "domain": "servicing",
-        "intent": "policy_status",
+        "domain": "assistant",
+        "intent": "knowledge_lookup",
         "regulatedDecision": false,
         "dataCompleteness": "complete",
-        "channel": "web"
+        "channel": "chat"
       },
       "expected": {
         "executionMode": "APIM_DIRECT",
-        "reasonCode": "GOLDEN_READ_API",
-        "apimOperation": "policy-servicing-v1"
+        "reasonCode": "GOLDEN_KNOWLEDGE_API",
+        "apimOperation": "knowledge-search-v1"
       }
     },
     {
-      "id": "rt-02-partner-quote",
+      "id": "rt-02-performance-metrics",
       "context": {
-        "domain": "quote",
-        "intent": "new_business_quote",
+        "domain": "performance",
+        "intent": "metrics_read",
         "regulatedDecision": false,
         "dataCompleteness": "complete",
         "channel": "api_partner"
       },
       "expected": {
         "executionMode": "APIM_DIRECT",
-        "reasonCode": "GOLDEN_PARTNER_QUOTE",
-        "apimOperation": "product-pricing-v2"
+        "reasonCode": "GOLDEN_PERFORMANCE_API",
+        "apimOperation": "performance-metrics-v2"
       }
     },
     {
-      "id": "rt-03-uw-deterministic",
+      "id": "rt-03-assistant-deterministic",
       "context": {
-        "domain": "underwriting",
-        "intent": "underwrite_decision",
+        "domain": "assistant",
+        "intent": "governed_turn",
         "regulatedDecision": true,
         "dataCompleteness": "complete",
-        "channel": "agent_portal"
+        "channel": "chat"
       },
       "expected": {
         "executionMode": "DETERMINISTIC",
-        "reasonCode": "GOLDEN_STP_RULES",
+        "reasonCode": "GOLDEN_ASSISTANT_RULES",
         "apimOperation": ""
       }
     },
     {
-      "id": "rt-04-claims-stp",
+      "id": "rt-04-performance-stp",
       "context": {
-        "domain": "claims",
-        "intent": "claim_payment",
+        "domain": "performance",
+        "intent": "budget_check",
         "regulatedDecision": true,
         "dataCompleteness": "complete",
-        "claimAmount": 1200,
-        "fraudSignal": false,
-        "channel": "web"
+        "budgetUnits": 1200,
+        "anomalySignal": false,
+        "channel": "dashboard"
       },
       "expected": {
         "executionMode": "DETERMINISTIC",
-        "reasonCode": "GOLDEN_CLAIMS_STP",
+        "reasonCode": "GOLDEN_PERFORMANCE_STP",
         "apimOperation": ""
       }
     },
     {
-      "id": "rt-05-partial-uw-agentic",
+      "id": "rt-05-partial-assistant-agentic",
       "context": {
-        "domain": "underwriting",
-        "intent": "underwrite_decision",
+        "domain": "assistant",
+        "intent": "governed_turn",
         "regulatedDecision": true,
         "dataCompleteness": "partial",
-        "channel": "web"
+        "channel": "chat"
       },
       "expected": {
         "executionMode": "AGENTIC",
@@ -80,45 +80,45 @@
       }
     },
     {
-      "id": "rt-06-fraud-agentic",
+      "id": "rt-06-anomaly-agentic",
       "context": {
-        "domain": "claims",
-        "intent": "claim_payment",
+        "domain": "performance",
+        "intent": "budget_check",
         "regulatedDecision": true,
         "dataCompleteness": "complete",
-        "claimAmount": 8000,
-        "fraudSignal": true,
-        "channel": "web"
+        "budgetUnits": 8000,
+        "anomalySignal": true,
+        "channel": "dashboard"
       },
       "expected": {
         "executionMode": "AGENTIC",
-        "reasonCode": "GOLDEN_FRAUD_AGENT",
+        "reasonCode": "GOLDEN_ANOMALY_AGENT",
         "apimOperation": ""
       }
     },
     {
-      "id": "rt-07-complaint-agentic",
+      "id": "rt-07-escalation-agentic",
       "context": {
-        "domain": "servicing",
-        "intent": "complaint_escalation",
+        "domain": "assistant",
+        "intent": "escalation",
         "regulatedDecision": false,
         "dataCompleteness": "complete",
-        "channel": "web"
+        "channel": "chat"
       },
       "expected": {
         "executionMode": "AGENTIC",
-        "reasonCode": "GOLDEN_HUMAN_COMPLEX",
+        "reasonCode": "GOLDEN_ESCALATION",
         "apimOperation": ""
       }
     },
     {
       "id": "rt-08-default-agentic",
       "context": {
-        "domain": "marketing",
-        "intent": "campaign_question",
+        "domain": "assistant",
+        "intent": "open_question",
         "regulatedDecision": false,
         "dataCompleteness": "partial",
-        "channel": "web"
+        "channel": "chat"
       },
       "expected": {
         "executionMode": "AGENTIC",
