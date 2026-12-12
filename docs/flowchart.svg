@@ -144,6 +144,6 @@
   <rect class="box" x="984" y="828" width="424" height="44" rx="8"/>
   <text class="s" x="1196" y="855" text-anchor="middle">Direct API through APIM. Report adds 45 ms.</text>
 
-  <text class="s" x="32" y="940">Answer-key files in oracle/ are read by the test commands only. A request does not open them.</text>
+  <text class="s" x="32" y="940">Answer-key files in answer_key/ are read by the test commands only. A request does not open them.</text>
   <text class="s" x="32" y="962">Order: Lane A (partial, anomaly, escalation, catch-all), Lane B (assistant rules, performance STP), Lane C (knowledge, metrics).</text>
 </svg>

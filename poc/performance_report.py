@@ -4,13 +4,13 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-from poc.engines import ORACLE_PATH, load_execution_router, load_zen_release_gate
+from poc.engines import ANSWER_KEY_PATH, load_execution_router, load_zen_release_gate
 from poc.gateway import handle_request, SIMULATED_MS
 from poc.metrics import matches_decision, percentile
 
 ROOT = Path(__file__).resolve().parents[1]
-ROUTING_ORACLE = ROOT / "oracle" / "routing_cases.json"
-JOURNEY_ORACLE = ROOT / "oracle" / "journey_cases.json"
+ROUTING_ANSWER_KEY = ROOT / "answer_key" / "routing_cases.json"
+JOURNEY_ANSWER_KEY = ROOT / "answer_key" / "journey_cases.json"
 EVAL_DIR = ROOT / "evaluation"
 
 ASSISTANT_CONTEXT = {
@@ -52,9 +52,9 @@ def _outcome_matches(actual: dict, expected: dict) -> bool:
 
 
 def suite_routing(router) -> dict:
-    oracle = json.loads(ROUTING_ORACLE.read_text(encoding="utf-8"))
+    answer_key = json.loads(ROUTING_ANSWER_KEY.read_text(encoding="utf-8"))
     rows = []
-    for case in oracle["cases"]:
+    for case in answer_key["cases"]:
         samples = []
         last = None
         for _ in range(WARMUP):
@@ -87,8 +87,8 @@ def suite_routing(router) -> dict:
     return {
         "name": "golden_execution_routing",
         "description": "Router chooses Lane A AGENTIC, Lane B DETERMINISTIC, or Lane C APIM_DIRECT before a model or APIM call.",
-        "ruleset": oracle["ruleset"],
-        "version": oracle["version"],
+        "ruleset": answer_key["ruleset"],
+        "version": answer_key["version"],
         "cases": rows,
         "summary": {
             "passRate": round(passed_count / len(rows), 4),
@@ -101,10 +101,10 @@ def suite_routing(router) -> dict:
 
 
 def suite_assistant(rules_engine) -> dict:
-    oracle = json.loads(ORACLE_PATH.read_text(encoding="utf-8"))
+    answer_key = json.loads(ANSWER_KEY_PATH.read_text(encoding="utf-8"))
     router = load_execution_router()
     rows = []
-    for case in oracle["cases"]:
+    for case in answer_key["cases"]:
         router_samples, rules_samples, total_samples = [], [], []
         last_response = None
         for _ in range(WARMUP):
@@ -165,8 +165,8 @@ def suite_assistant(rules_engine) -> dict:
 
 
 def suite_journeys() -> dict:
-    oracle = json.loads(JOURNEY_ORACLE.read_text(encoding="utf-8"))
-    sim_config = oracle.get("simulatedLatencyMs") or {}
+    answer_key = json.loads(JOURNEY_ANSWER_KEY.read_text(encoding="utf-8"))
+    sim_config = answer_key.get("simulatedLatencyMs") or {}
     simulated = {
         "AGENTIC": float(sim_config.get("AGENTIC", SIMULATED_MS["AGENTIC"])),
         "AGENTIC_RULES_FOLLOWUP": float(sim_config.get("AGENTIC_after_gather", SIMULATED_MS["AGENTIC_RULES_FOLLOWUP"])),
@@ -175,7 +175,7 @@ def suite_journeys() -> dict:
     uw = load_zen_release_gate()
     router = load_execution_router()
     rows = []
-    for case in oracle["cases"]:
+    for case in answer_key["cases"]:
         samples = {"totalMeasured": [], "totalProjected": []}
         last = None
         facts = case.get("facts")
